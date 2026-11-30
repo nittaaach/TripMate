@@ -1,25 +1,63 @@
 :root {
-  --brand-red: #DC2626;
-  --brand-red-hover: #B91C1C;
-  --brand-red-soft: #FEF2F2;
-  --brand-amber: #F59E0B;
-  --surface-white: #FFFFFF;
-  --surface-warm: #FAF7F5;
-  --surface-dark: #181212;
-  --text-primary: #18181B;
-  --text-muted: #64748B;
-  --border-subtle: #EAE6E3;
+  /* Stitch Emerald & Forest Green Palette */
+  --primary: #006045;
+  --primary-hover: #004d37;
+  --primary-container: #187a5b;
+  --primary-container-hover: #126047;
+  --on-primary: #ffffff;
+  --on-primary-container: #acffda;
+  --primary-fixed: #9bf4ce;
+  --primary-fixed-dim: #7fd8b3;
+  --primary-soft: #e6f5f0;
 
-  /* Compatibility Aliases */
-  --primary: var(--brand-red);
-  --secondary: var(--brand-amber);
-  --dark: var(--text-primary);
-  --green: #10B981;
-  --cream: var(--surface-warm);
-  --cream2: var(--surface-warm);
-  --light: var(--surface-warm);
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
-  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.04);
+  /* Surfaces & Backgrounds */
+  --background: #f7f9ff;
+  --surface: #f7f9ff;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #eff4fc;
+  --surface-container: #e9eef6;
+  --surface-container-high: #e3e9f0;
+  --surface-container-highest: #dde3eb;
+  --inverse-surface: #161c22;
+  --inverse-on-surface: #ecf1f9;
+  --surface-dark: #161c22;
+  --surface-white: #ffffff;
+  --surface-warm: #eff4fc;
+
+  /* Text & Typography */
+  --on-surface: #161c22;
+  --text-primary: #161c22;
+  --on-surface-variant: #3e4943;
+  --text-muted: #5d5e62;
+  --secondary: #5d5e62;
+  --secondary-container: #dfdfe3;
+
+  /* Outlines & Borders */
+  --outline: #6e7a73;
+  --outline-variant: #bec9c2;
+  --border-subtle: #e2e8f0;
+
+  /* Status & Accents */
+  --brand-amber: #d97706;
+  --amber-soft: #fef3c7;
+  --error: #ba1a1a;
+  --error-container: #ffdad6;
+  --on-error: #ffffff;
+  --green: #10b981;
+
+  /* Legacy & Compatibility Aliases */
+  --brand-red: var(--primary-container);
+  --brand-red-hover: var(--primary);
+  --brand-red-soft: var(--primary-soft);
+  --cream: var(--surface-container-low);
+  --cream2: var(--surface-container-low);
+  --light: var(--surface-container-low);
+  --shadow: 0 1px 8px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.06);
+
+  /* Fonts */
+  --font-heading: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 * {
   margin: 0;
@@ -30,9 +68,9 @@ html {
   scroll-behavior: smooth;
 }
 body {
-  font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: var(--font-body);
   color: var(--text-muted);
-  background: var(--surface-white);
+  background: var(--surface);
   overflow-x: hidden;
   font-size: 15px;
   line-height: 1.6;
@@ -43,7 +81,7 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: var(--font-heading);
   color: var(--text-primary);
   font-weight: 700;
 }
@@ -58,8 +96,25 @@ img {
   width: 6px;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--brand-red);
+  background: var(--primary-container);
   border-radius: 4px;
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  vertical-align: middle;
 }
 
 /* ===================== TOP BAR ===================== */
@@ -67,35 +122,35 @@ img {
   background: var(--surface-dark);
   padding: 10px 0;
   font-size: 0.82rem;
-  border-bottom: 1px solid #261E1E;
+  border-bottom: 1px solid #222a33;
 }
 #topbar span {
-  color: #94A3B8;
+  color: #94a3b8;
   margin-right: 16px;
 }
 #topbar span i {
-  color: var(--brand-amber);
+  color: var(--primary-fixed);
   margin-right: 6px;
 }
 #topbar .tsoc a {
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  background: #261E1E;
+  background: #222a33;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #94A3B8;
+  color: #94a3b8;
   font-size: 0.78rem;
   margin-left: 5px;
   transition: 0.2s ease;
 }
 #topbar .tsoc a:hover {
-  background: var(--brand-red);
+  background: var(--primary-container);
   color: #fff;
 }
 .ttag {
-  background: var(--brand-red);
+  background: var(--primary-container);
   color: #fff;
   padding: 3px 10px;
   border-radius: 6px;
@@ -107,16 +162,17 @@ img {
 
 /* ===================== NAVBAR ===================== */
 #nav {
-  background: var(--surface-white);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
   position: sticky;
   top: 0;
   z-index: 990;
   border-bottom: 1px solid var(--border-subtle);
-  box-shadow: none !important;
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.04) !important;
   transition: 0.3s;
 }
 #nav.scrolled {
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06) !important;
 }
 .blogo {
   display: flex;

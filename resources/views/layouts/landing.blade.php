@@ -7,7 +7,8 @@
     <title>@yield('title', 'TripMate — Rental Mobil & Rekomendasi Perjalanan')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
     <link href="{{ asset('landing/css/bootstrap.min.css') }}" rel="stylesheet"/>
     <link href="{{ asset('landing/css/aos.css') }}" rel="stylesheet"/>
@@ -44,10 +45,12 @@
         <div class="container">
             <a class="navbar-brand" href="{{ route('home') }}">
                 <div class="blogo">
-                    <div class="bico"><i class="fas fa-car-side"></i></div>
+                    <div class="bico" style="background:var(--primary-container); border-radius:8px; width:38px; height:38px; display:flex; align-items:center; justify-content:center; color:#fff;">
+                        <span class="material-symbols-outlined" style="font-size:22px;">directions_car</span>
+                    </div>
                     <div>
-                        <div class="bname">Trip<span>Mate</span></div>
-                        <div class="bsub">Smart Car Rental</div>
+                        <div class="bname" style="font-family:var(--font-heading); font-weight:800; letter-spacing:-0.02em; font-size:1.25rem;">TRIP<span style="color:var(--primary-container);">MATE</span></div>
+                        <div class="bsub" style="font-size:0.65rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Smart Car Rental</div>
                     </div>
                 </div>
             </a>
@@ -57,26 +60,25 @@
             <div class="collapse navbar-collapse" id="navmenu">
                 <ul class="navbar-nav mx-auto">
                     <li class="nav-item"><a class="nav-link active" href="{{ url('/#hero') }}">Beranda</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url('/#about') }}">Tentang</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url('/#menu') }}">Armada</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url('/#destinasi') }}">Destinasi</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('customer.vehicles.index') }}">Jelajahi Mobil</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url('/#about') }}">Tentang Kami</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('customer.destinations.index') }}">Destinasi</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ url('/#testimonials') }}">Testimoni</a></li>
                     @auth
                         <li class="nav-item"><a class="nav-link" href="{{ route('customer.dashboard') }}">Dashboard</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ route('customer.vacation-plans.index') }}">Rencana Saya</a></li>
                         <li class="nav-item"><a class="nav-link" href="{{ route('customer.bookings.index') }}">Pesanan</a></li>
                     @endauth
                 </ul>
                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <button id="navSearchBtn" title="Cari Armada"><i class="fas fa-search"></i></button>
+                    <button id="navSearchBtn" title="Cari Armada" class="btn btn-sm btn-light border rounded-2 px-2 py-1"><i class="fas fa-search text-muted"></i></button>
                     @guest
-                        <a href="{{ route('login') }}" class="nav-link" style="font-weight:600;">Masuk</a>
+                        <a href="{{ route('login') }}" class="nav-link px-3" style="font-weight:600;">Masuk</a>
                         <a href="{{ route('register') }}" class="nav-link nav-cta"><i class="fas fa-user-plus me-1"></i>Daftar</a>
                     @else
                         @if(auth()->user()->isAdmin() || auth()->user()->isStaff())
                             <a href="{{ route('admin.dashboard') }}" class="nav-link" style="font-weight:600;color:var(--secondary);">Admin</a>
                         @else
-                            <a href="{{ route('customer.dashboard') }}" class="nav-link fw-bold" style="color:var(--primary);">
+                            <a href="{{ route('customer.dashboard') }}" class="nav-link fw-semibold" style="color:var(--primary-container);">
                                 <i class="fas fa-th-large me-1"></i>Dashboard
                             </a>
                         @endif

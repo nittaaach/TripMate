@@ -1,260 +1,210 @@
 @extends('layouts.landing')
 
-@section('title', 'TripMate — Rental Mobil Berbasis Preferensi Liburan')
+@section('title', 'TripMate — Platform Rental Mobil & Rekomendasi Perjalanan')
 
 @section('content')
-    <!-- HERO -->
-    <section id="hero">
-        <div class="container">
-            <div class="row align-items-center g-5">
-                <div class="col-lg-6">
+    <!-- HERO SECTION (Cinematic Stitch Aesthetics) -->
+    <section class="position-relative overflow-hidden text-white py-0" style="background-color: var(--inverse-surface); min-height: 560px;">
+        <!-- Background Automotive Visual with Scrim Overlay -->
+        <div class="position-absolute top-0 start-0 w-100 h-100" style="
+            background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA7QabAav7g9HCJQYhFy2bjRNe43zbyWQn4eyBOXE5wJKVx3zTHbMitCJjRKOusHFZPFtxygrOUvsMxS00dSl8SBP03T6D4aFRTR88vHGGPgxiXeBBPA98M-B67GzUnkl8CYq88cBm_hjTfpj73TXjnt5UfG0sSv4-YVZ0e56yS3ubFkaxIEszhzsYkrhMqZn1dyXW2LveQ-4vZ6MhcEpiFy70fhyQGGTlKrcDXg9A');
+            background-size: cover;
+            background-position: center right;
+            opacity: 0.85;
+        "></div>
+        <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(90deg, rgba(22, 28, 34, 0.96) 0%, rgba(22, 28, 34, 0.85) 45%, rgba(22, 28, 34, 0.35) 100%);"></div>
+        <div class="position-absolute top-0 start-0 w-100 h-100 pointer-events-none" style="background: linear-gradient(180deg, rgba(22, 28, 34, 0.4) 0%, transparent 40%, rgba(22, 28, 34, 0.8) 100%);"></div>
+
+        <div class="container position-relative z-2 pt-5 pb-5 pb-lg-5" style="padding-top: 5rem !important; padding-bottom: 6.5rem !important;">
+            <div class="row align-items-center">
+                <div class="col-lg-8 col-xl-7">
                     @auth
-                        <div class="p-3 mb-4 rounded-3 text-white d-flex align-items-center justify-content-between gap-3 flex-wrap shadow-none border"
-                             style="background:#181212;border-color:#261E1E!important;">
-                            <div>
-                                <small class="text-white-50 d-block" style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;">SELAMAT DATANG KEMBALI</small>
-                                <strong style="font-size:14px;"><i class="fas fa-user-circle me-1" style="color:#DC2626;"></i>{{ auth()->user()->name }}</strong>
-                            </div>
-                            <div class="d-flex gap-2">
-                                <a href="{{ route('customer.dashboard') }}" class="btn btn-sm text-white fw-semibold px-3 py-1 rounded-2" style="background:#DC2626;font-size:13px;">
-                                    <i class="fas fa-th-large me-1"></i>Dashboard Saya
-                                </a>
-                                <a href="{{ route('customer.bookings.index') }}" class="btn btn-sm btn-outline-light px-3 py-1 rounded-2" style="font-size:13px;">
-                                    Pesanan Saya
-                                </a>
-                            </div>
+                        <div class="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill mb-3" style="background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.15); font-size: 13px;">
+                            <span class="rounded-circle" style="width: 8px; height: 8px; background: var(--primary-fixed);"></span>
+                            <span class="text-white">Selamat datang kembali, <strong>{{ auth()->user()->name }}</strong></span>
+                            <a href="{{ route('customer.dashboard') }}" class="ms-2 text-decoration-none fw-semibold" style="color: var(--primary-fixed);">Buka Dashboard &rarr;</a>
                         </div>
                     @else
-                        <div class="hbadge">
-                            <div class="hbi"><i class="fas fa-star"></i></div>
-                            <span>Platform Rental Mobil Cerdas di Indonesia</span>
+                        <div class="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill mb-3" style="background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.15); font-size: 12.5px;">
+                            <span class="rounded-circle" style="width: 8px; height: 8px; background: var(--primary-fixed);"></span>
+                            <span style="color: var(--primary-fixed); font-weight: 600; letter-spacing: 0.04em;">RENTAL MOBIL LEPAS KUNCI</span>
                         </div>
                     @endauth
-                    <h1 class="htitle">Temukan <span class="hl">Mobil Ideal</span><br/>untuk Setiap Perjalanan</h1>
-                    <p class="hdesc">Bingung memilih mobil yang pas untuk medan pegunungan, pantai, atau perjalanan keluarga? Sistem rekomendasi TripMate menyaring armada terbaik sesuai rute, kapasitas, dan anggaranmu.</p>
-                    <div class="d-flex flex-wrap gap-3 mb-2">
-                        <a href="{{ route('customer.vacation-plans.create') }}" class="btn-red rounded-2"><i class="fas fa-magic"></i>Bantu Pilihkan Mobil</a>
-                        <a href="{{ route('customer.vehicles.index') }}" class="btn-play rounded-2 text-decoration-none">
-                            <div class="pico"><i class="fas fa-car"></i></div>
-                            <span>Lihat Semua Armada</span>
+
+                    <h1 class="text-white mb-3" style="font-family: var(--font-heading); font-size: clamp(2.2rem, 4vw, 3.25rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.025em;">
+                        Temukan Mobil yang Tepat untuk Setiap Perjalanan
+                    </h1>
+                    <p class="mb-4 text-white-50" style="font-size: 16px; line-height: 1.6; max-width: 580px;">
+                        Jelajahi ratusan armada terawat yang siap menemanimu. Sistem cerdas TripMate menyaring mobil yang paling pas sesuai medan rute, kapasitas penumpang, dan bujet perjalananmu.
+                    </p>
+
+                    <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+                        <a href="{{ route('customer.vehicles.index') }}" class="btn text-white fw-semibold px-4 py-2.5 rounded-2 d-inline-flex align-items-center gap-2 shadow-sm" style="background: var(--primary-container); font-size: 15px;">
+                            <span>Jelajahi Mobil</span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">arrow_forward</span>
+                        </a>
+                        <a href="{{ route('customer.vacation-plans.create') }}" class="btn text-white fw-semibold px-4 py-2.5 rounded-2 d-inline-flex align-items-center gap-2" style="background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.2); font-size: 15px;">
+                            <span class="material-symbols-outlined" style="font-size: 18px; color: var(--primary-fixed);">auto_awesome</span>
+                            <span>Bantu Pilihkan Mobil</span>
                         </a>
                     </div>
-                    <div class="hstats d-flex flex-wrap mt-4 pt-3 border-top" style="border-color:var(--border-subtle)!important;">
-                        <div class="hstat pe-4 border-end" style="border-color:var(--border-subtle)!important;">
-                            <span class="snum">850<em>+</em></span>
-                            <small>Pelanggan Puas</small>
-                        </div>
-                        <div class="hstat px-4 border-end" style="border-color:var(--border-subtle)!important;">
-                            <span class="snum">{{ $featuredVehicles->count() }}<em>+</em></span>
-                            <small>Armada Pilihan</small>
-                        </div>
-                        <div class="hstat px-4 border-end" style="border-color:var(--border-subtle)!important;">
-                            <span class="snum">{{ $destinations->count() }}<em>+</em></span>
-                            <small>Destinasi Wisata</small>
-                        </div>
-                        <div class="hstat ps-4">
-                            <span class="snum">24<em>/7</em></span>
-                            <small>Dukungan Jalan</small>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-6" data-aos="fade-left">
-                    <div class="hero-showcase">
-                        <img src="{{ asset('landing/img/hero-car.jpg') }}" class="rounded-4 w-100 shadow-none border" style="height:390px;object-fit:cover;border-color:var(--border-subtle)!important;" alt="Armada TripMate"/>
-                    </div>
-                </div>
-            </div>
 
-            <!-- QUICK SEARCH / FILTER BAR BRIDGING HERO & CATEGORY -->
-            <div class="row mt-4 pt-2">
-                <div class="col-12" data-aos="fade-up">
-                    <div class="card border rounded-3 p-3 shadow-none bg-white" style="border-color:var(--border-subtle)!important;box-shadow:0 10px 30px rgba(0,0,0,0.04)!important;">
-                        <form action="{{ route('customer.vehicles.index') }}" method="GET" class="row g-3 align-items-center">
-                            <div class="col-12 col-md-4">
-                                <label class="form-label text-muted small fw-semibold mb-1" style="font-size:12px;letter-spacing:0.04em;">CARI ARMADA / MODEL</label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-white border-end-0" style="border-color:var(--border-subtle);"><i class="fas fa-search text-muted" style="font-size:13px;"></i></span>
-                                    <input type="text" name="search" class="form-control border-start-0" style="border-color:var(--border-subtle);font-size:14px;" placeholder="Contoh: Avanza, Innova, SUV..."/>
-                                </div>
-                            </div>
-                            <div class="col-12 col-md-3">
-                                <label class="form-label text-muted small fw-semibold mb-1" style="font-size:12px;letter-spacing:0.04em;">TIPE KENDARAAN</label>
-                                <select name="category" class="form-select" style="border-color:var(--border-subtle);font-size:14px;">
-                                    <option value="">Semua Kategori</option>
-                                    <option value="mpv">MPV Keluarga</option>
-                                    <option value="suv">SUV Tangguh</option>
-                                    <option value="city_car">City Car</option>
-                                    <option value="sedan">Sedan</option>
-                                </select>
-                            </div>
-                            <div class="col-12 col-md-3">
-                                <label class="form-label text-muted small fw-semibold mb-1" style="font-size:12px;letter-spacing:0.04em;">TRANSMISI</label>
-                                <select name="transmission" class="form-select" style="border-color:var(--border-subtle);font-size:14px;">
-                                    <option value="">Semua Transmisi</option>
-                                    <option value="automatic">Automatic</option>
-                                    <option value="manual">Manual</option>
-                                </select>
-                            </div>
-                            <div class="col-12 col-md-2 d-flex align-items-end">
-                                <button type="submit" class="btn btn-red rounded-2 w-100 justify-content-center" style="height:38px;margin-top:23px;">
-                                    <i class="fas fa-search me-1"></i> Cari
-                                </button>
-                            </div>
-                        </form>
+                    <!-- Micro Value Ribbons -->
+                    <div class="d-flex flex-wrap align-items-center gap-2 pt-2">
+                        <div class="d-inline-flex align-items-center gap-1.5 px-3 py-1.5 rounded-pill" style="background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.1); font-size: 12.5px;">
+                            <span class="material-symbols-outlined" style="font-size: 16px; color: var(--primary-fixed);">key</span>
+                            <span>100% Lepas Kunci</span>
+                        </div>
+                        <div class="d-inline-flex align-items-center gap-1.5 px-3 py-1.5 rounded-pill" style="background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.1); font-size: 12.5px;">
+                            <span class="material-symbols-outlined" style="font-size: 16px; color: var(--primary-fixed);">verified</span>
+                            <span>Transparan &amp; Jelas</span>
+                        </div>
+                        <div class="d-inline-flex align-items-center gap-1.5 px-3 py-1.5 rounded-pill" style="background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.1); font-size: 12.5px;">
+                            <span class="material-symbols-outlined" style="font-size: 16px; color: var(--primary-fixed);">storefront</span>
+                            <span>Kantor Strategis Depok</span>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- MARQUEE -->
-    <div class="mqsec" style="background:#DC2626;">
-        <div class="mqtrack">
-            <div class="mqitem"><i class="fas fa-circle"></i>SUV Tangguh Pegunungan</div>
-            <div class="mqitem"><i class="fas fa-circle"></i>MPV Nyaman Keluarga</div>
-            <div class="mqitem"><i class="fas fa-circle"></i>City Car Hemat BBM</div>
-            <div class="mqitem"><i class="fas fa-circle"></i>Rekomendasi Rute Otomatis</div>
-            <div class="mqitem"><i class="fas fa-circle"></i>Lepas Kunci &amp; Driver</div>
-            <div class="mqitem"><i class="fas fa-circle"></i>Tarif Transparan Tanpa Biaya Tersembunyi</div>
-            <div class="mqitem"><i class="fas fa-circle"></i>SUV Tangguh Pegunungan</div>
-            <div class="mqitem"><i class="fas fa-circle"></i>MPV Nyaman Keluarga</div>
-            <div class="mqitem"><i class="fas fa-circle"></i>City Car Hemat BBM</div>
-            <div class="mqitem"><i class="fas fa-circle"></i>Rekomendasi Rute Otomatis</div>
+    <!-- QUICK SEARCH WIDGET (Overlapping Hero bottom edge) -->
+    <div class="container position-relative z-3" style="margin-top: -3.5rem; margin-bottom: 2rem;">
+        <div class="card border rounded-3 p-3 p-md-4 shadow-sm bg-white" style="border-color: var(--border-subtle) !important; box-shadow: 0 10px 30px rgba(0,0,0,0.05) !important;">
+            <form action="{{ route('customer.vehicles.index') }}" method="GET" class="row g-3 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label class="form-label text-muted small fw-semibold mb-1" style="font-size: 12px; letter-spacing: 0.04em;">CARI ARMADA / MODEL</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0" style="border-color: var(--border-subtle);"><span class="material-symbols-outlined text-muted" style="font-size: 18px;">search</span></span>
+                        <input type="text" name="search" class="form-control border-start-0" style="border-color: var(--border-subtle); font-size: 14px; height: 46px;" placeholder="Contoh: Avanza, Innova Zenix, HR-V..."/>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-3">
+                    <label class="form-label text-muted small fw-semibold mb-1" style="font-size: 12px; letter-spacing: 0.04em;">TIPE KENDARAAN</label>
+                    <select name="category" class="form-select" style="border-color: var(--border-subtle); font-size: 14px; height: 46px;">
+                        <option value="">Semua Kategori</option>
+                        <option value="mpv">MPV Keluarga</option>
+                        <option value="suv">SUV Tangguh</option>
+                        <option value="city_car">City Car</option>
+                        <option value="sedan">Sedan</option>
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 col-md-3">
+                    <label class="form-label text-muted small fw-semibold mb-1" style="font-size: 12px; letter-spacing: 0.04em;">TRANSMISI</label>
+                    <select name="transmission" class="form-select" style="border-color: var(--border-subtle); font-size: 14px; height: 46px;">
+                        <option value="">Semua Transmisi</option>
+                        <option value="automatic">Automatic (Matic)</option>
+                        <option value="manual">Manual</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-2">
+                    <button type="submit" class="btn text-white fw-semibold rounded-2 w-100 d-inline-flex align-items-center justify-content-center gap-1.5 shadow-sm" style="background: var(--primary-container); height: 46px; font-size: 14.5px;">
+                        <span class="material-symbols-outlined" style="font-size: 18px;">search</span>
+                        <span>Cari Mobil</span>
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
-    <!-- CATEGORY -->
-    <section id="category">
+    <!-- QUICK CATEGORIES PILL SELECTOR -->
+    <section class="py-4" style="background: var(--surface);">
         <div class="container">
-            <div class="text-center mb-5" data-aos="fade-up">
-                <span class="slbl">Pilihan Tipe Kendaraan</span>
-                <h2 class="stitle">Jelajahi Berdasarkan <span>Kategori</span></h2>
-                <p class="sdesc mx-auto" style="max-width:500px;">Dari mobil kota yang irit hingga SUV tangguh untuk jalan menanjak—pilih tipe kendaraan sesuai kebutuhan liburanmu.</p>
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="text-uppercase fw-semibold" style="font-size: 12px; letter-spacing: 0.08em; color: var(--primary-container);">Kategori Kendaraan</span>
+                <a href="{{ route('customer.vehicles.index') }}" class="text-decoration-none fw-semibold small" style="color: var(--primary-container);">Lihat Semua &rarr;</a>
             </div>
-            <div class="row g-3 justify-content-center">
+            <div class="row g-2 g-md-3">
                 @php
-                    $cats = [
-                        ['slug' => 'all', 'label' => 'Semua Tipe', 'sub' => 'Semua unit', 'icon' => 'fa-th-large'],
-                        ['slug' => 'mpv', 'label' => 'MPV Keluarga', 'sub' => '6–7 Kursi', 'icon' => 'fa-shuttle-van'],
-                        ['slug' => 'suv', 'label' => 'SUV Tangguh', 'sub' => 'Medan berat', 'icon' => 'fa-truck-pickup'],
-                        ['slug' => 'city_car', 'label' => 'City Car', 'sub' => 'Hemat BBM', 'icon' => 'fa-car-side'],
-                        ['slug' => 'sedan', 'label' => 'Sedan', 'sub' => 'Nyaman & elegan', 'icon' => 'fa-car'],
-                        ['slug' => 'ev', 'label' => 'Listrik / Hybrid', 'sub' => 'Ramah lingkungan', 'icon' => 'fa-charging-station'],
+                    $categories = [
+                        ['slug' => '', 'name' => 'Semua Armada', 'icon' => 'directions_car', 'desc' => 'Unit pilihan siap jalan'],
+                        ['slug' => 'mpv', 'name' => 'MPV Keluarga', 'icon' => 'group', 'desc' => 'Kapasitas 6-7 kursi nyaman'],
+                        ['slug' => 'suv', 'name' => 'SUV Tangguh', 'icon' => 'terrain', 'desc' => 'Ground clearance tinggi'],
+                        ['slug' => 'city_car', 'name' => 'City Car', 'icon' => 'electric_bolt', 'desc' => 'Lincah & hemat BBM'],
+                        ['slug' => 'sedan', 'name' => 'Sedan Elegan', 'icon' => 'shield', 'desc' => 'Kenyamanan mobilitas bisnis'],
                     ];
                 @endphp
-                @foreach($cats as $i => $cat)
-                    <div class="col-6 col-sm-4 col-md-3 col-lg-2" data-aos="zoom-in" data-aos-delay="{{ $i * 50 }}">
-                        <div class="catcard rounded-3 p-3 text-center {{ $i === 0 ? 'active' : '' }}" data-filter="{{ $cat['slug'] }}">
-                            <div class="caticon rounded-2">
-                                <i class="fas {{ $cat['icon'] }}"></i>
+                @foreach($categories as $cat)
+                    <div class="col-6 col-md">
+                        <a href="{{ route('customer.vehicles.index', $cat['slug'] ? ['category' => $cat['slug']] : []) }}" class="card border rounded-3 p-3 text-decoration-none text-start h-100 bg-white transition-all shadow-none" style="border-color: var(--border-subtle) !important;">
+                            <div class="rounded-2 d-inline-flex align-items-center justify-content-center mb-2" style="width: 36px; height: 36px; background: var(--primary-soft); color: var(--primary-container);">
+                                <span class="material-symbols-outlined" style="font-size: 20px;">{{ $cat['icon'] }}</span>
                             </div>
-                            <div class="catnm">{{ $cat['label'] }}</div>
-                            <div class="catct">{{ $cat['sub'] }}</div>
-                        </div>
+                            <div class="fw-bold text-dark text-truncate" style="font-size: 14px;">{{ $cat['name'] }}</div>
+                            <div class="text-muted text-truncate" style="font-size: 11.5px;">{{ $cat['desc'] }}</div>
+                        </a>
                     </div>
                 @endforeach
             </div>
         </div>
     </section>
 
-    <!-- ABOUT -->
-    <section id="about">
+    <!-- ARMADA UNGGULAN (FLEET SHOWCASE) -->
+    <section id="menu" class="py-5" style="background: var(--surface-container-low);">
         <div class="container">
-            <div class="row align-items-center g-5">
-                <div class="col-lg-5" data-aos="fade-right">
-                    <div class="astack">
-                        <div class="aexp"><span class="anum">100%</span><small>Armada<br/>Terawat</small></div>
-                        <div class="amain"><img src="{{ asset('landing/img/about-car.jpg') }}" alt="Perjalanan Bersama TripMate"/></div>
-                        <div class="asm"><img src="{{ asset('landing/img/hero-car.jpg') }}" alt="SUV TripMate"/></div>
-                    </div>
+            <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4">
+                <div>
+                    <span class="text-uppercase fw-semibold" style="font-size: 12px; letter-spacing: 0.08em; color: var(--primary-container);">ARMADA UNGGULAN</span>
+                    <h2 class="mb-1" style="font-family: var(--font-heading); font-size: 28px; font-weight: 700; color: var(--on-surface);">Pilihan Mobil untuk Perjalananmu</h2>
+                    <p class="text-muted mb-0" style="font-size: 14.5px;">Temukan unit yang pas dengan jadwal sewa dan kapasitas perjalananmu.</p>
                 </div>
-                <div class="col-lg-7" data-aos="fade-left">
-                    <span class="slbl">Kenapa TripMate</span>
-                    <h2 class="stitle text-start">Sewa Mobil Lebih Tepat<br/>dengan <span>Rekomendasi Cerdas</span></h2>
-                    <p class="sdesc mb-4">TripMate tidak sekadar menyewakan kendaraan. Kami mencocokkan kondisi jalan destinasi, jarak tempuh, jumlah penumpang, hingga anggaran harianmu dengan armada terbaik yang tersedia.</p>
-                    <div class="mb-4">
-                        <div class="fti">
-                            <div class="ftico r"><i class="fas fa-sliders-h"></i></div>
-                            <div>
-                                <h6>Skor Kecocokan Otomatis</h6>
-                                <p>Sistem menghitung kecocokan jarak, kapasitas bagasi, ground clearance, dan bujet per hari.</p>
-                            </div>
-                        </div>
-                        <div class="fti">
-                            <div class="ftico y"><i class="fas fa-tools"></i></div>
-                            <div>
-                                <h6>Unit Selalu Servis Berkala</h6>
-                                <p>Setiap kendaraan memiliki jadwal perawatan rutin untuk menjamin keamanan di perjalanan.</p>
-                            </div>
-                        </div>
-                        <div class="fti">
-                            <div class="ftico g"><i class="fas fa-bolt"></i></div>
-                            <div>
-                                <h6>Pemesanan Cepat &amp; Transparan</h6>
-                                <p>Tarif harian, deposit, serta opsi dengan atau tanpa pengemudi langsung terlihat jelas sebelum bayar.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <a href="{{ route('customer.vacation-plans.create') }}" class="btn-red rounded-2"><i class="fas fa-magic"></i>Coba Rekomendasi Sekarang</a>
+                <div class="d-flex align-items-center gap-1 p-1 bg-white rounded-pill border" style="border-color: var(--border-subtle) !important;">
+                    <a href="{{ route('customer.vehicles.index') }}" class="btn btn-sm text-white fw-semibold rounded-pill px-3" style="background: var(--primary-container); font-size: 12.5px;">Semua Unit</a>
+                    <a href="{{ route('customer.vehicles.index', ['category' => 'mpv']) }}" class="btn btn-sm btn-light fw-medium rounded-pill px-3" style="font-size: 12.5px;">Family MPV</a>
+                    <a href="{{ route('customer.vehicles.index', ['category' => 'suv']) }}" class="btn btn-sm btn-light fw-medium rounded-pill px-3" style="font-size: 12.5px;">SUV</a>
                 </div>
             </div>
-        </div>
-    </section>
 
-    <!-- ARMADA PILIHAN (MENU) -->
-    <section id="menu">
-        <div class="container">
-            <div class="text-center mb-5" data-aos="fade-up">
-                <span class="slbl">Armada Tersedia</span>
-                <h2 class="stitle">Armada Pilihan <span>TripMate</span></h2>
-            </div>
-
-            <div class="text-center mb-4" data-aos="fade-up">
-                <button class="filtbtn active rounded-2" data-f="all">Semua</button>
-                @foreach($featuredVehicles->pluck('category')->unique() as $catEnum)
-                    <button class="filtbtn rounded-2" data-f="{{ strtolower($catEnum->value) }}">{{ $catEnum->label() }}</button>
-                @endforeach
-            </div>
-
-            <div class="row g-4" id="mgrid">
+            <div class="row g-4">
                 @forelse($featuredVehicles as $vehicle)
-                    <div class="col-12 col-md-6 col-lg-4 mwrap" data-c="{{ strtolower($vehicle->category->value) }}" data-aos="fade-up">
-                        <div class="mcard bg-white rounded-3 p-3 border shadow-none" style="border-color:var(--border-subtle)!important;">
-                            <div class="mimg rounded-2 mb-3 position-relative overflow-hidden" style="height:190px;">
-                                @if($vehicle->primaryImage)
-                                    <img src="{{ asset('storage/' . $vehicle->primaryImage->image_path) }}" class="w-100 h-100" style="object-fit:cover;" alt="{{ $vehicle->brand }} {{ $vehicle->model }}"/>
-                                @else
-                                    <img src="{{ asset('landing/img/hero-car.jpg') }}" class="w-100 h-100" style="object-fit:cover;" alt="{{ $vehicle->brand }} {{ $vehicle->model }}"/>
-                                @endif
-                                <div class="mbdg" style="position:absolute;bottom:10px;left:10px;background:#F59E0B;color:#181212;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600;">
-                                    <i class="bi bi-tag-fill me-1"></i>{{ $vehicle->category->label() }}
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card border rounded-3 bg-white p-3 h-100 shadow-sm d-flex flex-column justify-content-between" style="border-color: var(--border-subtle) !important;">
+                            <div>
+                                <!-- Top info row -->
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span class="badge rounded-2 fw-semibold px-2 py-1" style="background: var(--primary-soft); color: var(--primary); font-size: 11px;">
+                                        {{ $vehicle->category->label() }}
+                                    </span>
+                                    <span class="text-muted small" style="font-size: 12px;">Th. {{ $vehicle->year ?? 'Terbaru' }}</span>
                                 </div>
-                            </div>
-                            <div class="mbody d-flex flex-column flex-grow-1">
-                                <div class="mcat text-muted mb-1" style="font-size:12px;font-weight:600;letter-spacing:0.04em;">{{ $vehicle->brand }} • {{ $vehicle->year ?? 'Terbaru' }}</div>
-                                <h3 class="mtit fw-semibold mb-2" style="font-size:18px;line-height:1.4;color:#18181B;">{{ $vehicle->brand }} {{ $vehicle->model }}</h3>
-                                <div class="mdesc text-muted mb-3 d-flex align-items-center flex-wrap gap-2" style="font-size:14px;">
-                                    <span><i class="bi bi-people me-1" style="font-size:14px;"></i>{{ $vehicle->seats }} Kursi</span>
-                                    <span>•</span>
-                                    <span><i class="bi bi-gear me-1" style="font-size:14px;"></i>{{ $vehicle->transmission->label() }}</span>
-                                    <span>•</span>
-                                    <span><i class="bi bi-fuel-pump me-1" style="font-size:14px;"></i>{{ $vehicle->fuel_type->label() }}</span>
-                                    @if($vehicle->has_ac)
-                                        <span>•</span>
-                                        <span><i class="bi bi-snow me-1" style="font-size:14px;"></i>AC</span>
+
+                                <!-- Car Image Preview -->
+                                <div class="rounded-2 overflow-hidden position-relative mb-3 bg-light" style="height: 180px;">
+                                    @if($vehicle->primaryImage)
+                                        <img src="{{ asset('storage/' . $vehicle->primaryImage->image_path) }}" class="w-100 h-100" style="object-fit: cover;" alt="{{ $vehicle->brand }} {{ $vehicle->model }}"/>
+                                    @else
+                                        <img src="{{ asset('landing/img/hero-car.jpg') }}" class="w-100 h-100" style="object-fit: cover;" alt="{{ $vehicle->brand }} {{ $vehicle->model }}"/>
                                     @endif
                                 </div>
-                                <div class="mfoot d-flex align-items-center justify-content-between pt-3 border-top mt-auto" style="border-color:var(--border-subtle)!important;">
-                                    <div>
-                                        <div class="mprice fw-bold" style="font-size:18px;color:#DC2626;">
-                                            Rp {{ number_format((float) $vehicle->daily_rate, 0, ',', '.') }}
-                                            <span class="text-muted fw-normal" style="font-size:12px;">/hari</span>
-                                        </div>
-                                    </div>
-                                    <a href="{{ route('customer.vehicles.show', $vehicle) }}" class="madd rounded-2 text-decoration-none" title="Detail & Sewa">
-                                        <i class="bi bi-arrow-right" style="font-size:15px;"></i>
-                                    </a>
+
+                                <!-- Vehicle Title & Specs -->
+                                <h3 class="fw-bold mb-2" style="font-family: var(--font-heading); font-size: 18px; color: var(--on-surface);">
+                                    {{ $vehicle->brand }} {{ $vehicle->model }}
+                                </h3>
+
+                                <div class="d-flex flex-wrap gap-1 mb-3">
+                                    <span class="badge bg-light text-muted border fw-normal" style="font-size: 11px;">{{ $vehicle->seats }} Kursi</span>
+                                    <span class="badge bg-light text-muted border fw-normal" style="font-size: 11px;">{{ $vehicle->transmission->label() }}</span>
+                                    <span class="badge bg-light text-muted border fw-normal" style="font-size: 11px;">{{ $vehicle->fuel_type->label() }}</span>
+                                    @if($vehicle->has_ac)
+                                        <span class="badge bg-light text-muted border fw-normal" style="font-size: 11px;">AC Dingin</span>
+                                    @endif
                                 </div>
+                            </div>
+
+                            <!-- Card Footer: Price & CTA -->
+                            <div class="pt-3 border-top mt-auto d-flex align-items-center justify-content-between" style="border-color: var(--border-subtle) !important;">
+                                <div>
+                                    <div class="fw-bold" style="font-family: var(--font-heading); font-size: 19px; color: var(--on-surface);">
+                                        Rp {{ number_format((float) $vehicle->daily_rate, 0, ',', '.') }}
+                                        <span class="text-muted fw-normal" style="font-size: 12px;">/hari</span>
+                                    </div>
+                                </div>
+                                <a href="{{ route('customer.vehicles.show', $vehicle) }}" class="btn text-white fw-semibold rounded-2 px-3 py-1.5 d-inline-flex align-items-center gap-1 shadow-sm" style="background: var(--primary-container); font-size: 13px;">
+                                    <span>Detail</span>
+                                    <span class="material-symbols-outlined" style="font-size: 16px;">chevron_right</span>
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -265,36 +215,112 @@
                 @endforelse
             </div>
 
-            <div class="text-center mt-5">
-                <a href="{{ route('customer.vehicles.index') }}" class="btn-red rounded-2"><i class="fas fa-car-side"></i>Lihat Katalog Lengkap</a>
+            <div class="text-center mt-4 pt-2">
+                <a href="{{ route('customer.vehicles.index') }}" class="btn btn-outline-dark fw-semibold rounded-2 px-4 py-2" style="font-size: 14px;">
+                    Lihat Semua Katalog Armada &rarr;
+                </a>
             </div>
         </div>
     </section>
 
-    <!-- SPECIAL CTA: REKOMENDASI PERJALANAN (DARK PROMO) -->
-    <section id="special" style="background:#181212;">
-        <div class="container">
-            <div class="row align-items-center g-5">
-                <div class="col-lg-6" data-aos="fade-right">
-                    <div class="sptag"><i class="fas fa-magic me-1"></i>Fitur Unggulan TripMate</div>
-                    <h2 class="sptitle" style="font-size: clamp(2rem, 3.8vw, 2.5rem); font-weight: 700; color: #fff; line-height: 1.25; margin-bottom: 16px;">
-                        Bingung Pilih Mobil untuk Rencana <span style="color:#F59E0B;">Liburan</span> Kamu?
-                    </h2>
-                    <p class="spdesc" style="color:#94A3B8; font-size: 15px; line-height: 1.6; margin-bottom: 24px;">
-                        Masukkan tujuan wisata, tanggal berangkat, jumlah penumpang, dan anggaran harianmu. Sistem cerdas TripMate akan langsung merekomendasikan armada yang paling pas dengan kondisi jalan.
-                    </p>
-                    <div class="cdwrap d-flex gap-2 my-4">
-                        <div class="cditem"><span class="cdnum" id="cdH">08</span><span class="cdlbl">Jam</span></div>
-                        <div class="cditem"><span class="cdnum" id="cdM">45</span><span class="cdlbl">Menit</span></div>
-                        <div class="cditem"><span class="cdnum" id="cdS">30</span><span class="cdlbl">Detik</span></div>
+    <!-- WHY CHOOSE TRIPMATE (4 Pillars Grid) -->
+    <section id="about" class="py-5" style="background: var(--surface);">
+        <div class="container py-4">
+            <div class="text-center max-w-2xl mx-auto mb-5">
+                <span class="text-uppercase fw-semibold" style="font-size: 12px; letter-spacing: 0.08em; color: var(--primary-container);">KUALITAS TERJAMIN</span>
+                <h2 class="mb-2" style="font-family: var(--font-heading); font-size: 30px; font-weight: 700; color: var(--on-surface);">Mengapa Memilih TripMate?</h2>
+                <p class="text-muted mx-auto" style="max-width: 600px; font-size: 15px;">Standar operasional ketat untuk kenyamanan dan keamanan berkendara tanpa rasa was-was di setiap kilometer perjalananmu.</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="card border rounded-3 p-4 h-100 bg-white shadow-none" style="border-color: var(--border-subtle) !important;">
+                        <div class="rounded-2 d-inline-flex align-items-center justify-content-center mb-3" style="width: 44px; height: 44px; background: var(--surface-container-low); color: var(--primary-container);">
+                            <span class="material-symbols-outlined" style="font-size: 24px;">garage</span>
+                        </div>
+                        <h4 class="fw-bold mb-2" style="font-family: var(--font-heading); font-size: 17px; color: var(--on-surface);">Pilihan Mobil Beragam</h4>
+                        <p class="text-muted mb-0" style="font-size: 13.5px; line-height: 1.6;">Armada terawat mulai dari city car hingga MPV keluarga dengan riwayat servis resmi berkala.</p>
                     </div>
-                    <a href="{{ route('customer.vacation-plans.create') }}" class="btn-red rounded-2" style="background:#DC2626;border-color:#DC2626;">
-                        <i class="fas fa-route"></i>Buat Rencana Liburan
-                    </a>
                 </div>
-                <div class="col-lg-6" data-aos="fade-left">
-                    <div class="spimgw">
-                        <img src="{{ asset('landing/img/about-car.jpg') }}" class="rounded-3 w-100" style="height:340px;object-fit:cover;border:1px solid #382E2E;" alt="Rekomendasi TripMate"/>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="card border rounded-3 p-4 h-100 bg-white shadow-none" style="border-color: var(--border-subtle) !important;">
+                        <div class="rounded-2 d-inline-flex align-items-center justify-content-center mb-3" style="width: 44px; height: 44px; background: var(--surface-container-low); color: var(--primary-container);">
+                            <span class="material-symbols-outlined" style="font-size: 24px;">badge</span>
+                        </div>
+                        <h4 class="fw-bold mb-2" style="font-family: var(--font-heading); font-size: 17px; color: var(--on-surface);">Proses Booking Cepat</h4>
+                        <p class="text-muted mb-0" style="font-size: 13.5px; line-height: 1.6;">Reservasi online tanpa repot, verifikasi digital KTP &amp; SIM A cepat tanpa antrean panjang.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="card border rounded-3 p-4 h-100 bg-white shadow-none" style="border-color: var(--border-subtle) !important;">
+                        <div class="rounded-2 d-inline-flex align-items-center justify-content-center mb-3" style="width: 44px; height: 44px; background: var(--surface-container-low); color: var(--primary-container);">
+                            <span class="material-symbols-outlined" style="font-size: 24px;">receipt_long</span>
+                        </div>
+                        <h4 class="fw-bold mb-2" style="font-family: var(--font-heading); font-size: 17px; color: var(--on-surface);">Biaya Transparan</h4>
+                        <p class="text-muted mb-0" style="font-size: 13.5px; line-height: 1.6;">Pemisahan jelas antara tarif sewa dan deposit jaminan, tercantum transparan di awal.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="card border rounded-3 p-4 h-100 bg-white shadow-none" style="border-color: var(--border-subtle) !important;">
+                        <div class="rounded-2 d-inline-flex align-items-center justify-content-center mb-3" style="width: 44px; height: 44px; background: var(--surface-container-low); color: var(--primary-container);">
+                            <span class="material-symbols-outlined" style="font-size: 24px;">car_rental</span>
+                        </div>
+                        <h4 class="fw-bold mb-2" style="font-family: var(--font-heading); font-size: 17px; color: var(--on-surface);">Serah Terima Nyaman</h4>
+                        <p class="text-muted mb-0" style="font-size: 13.5px; line-height: 1.6;">Ambil unit tepat waktu di kantor resmi TripMate yang berlokasi strategis dan aman.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS (4 Progressive Steps) -->
+    <section class="py-5" style="background: var(--surface-container-low);">
+        <div class="container py-3">
+            <div class="text-center mb-5">
+                <span class="text-uppercase fw-semibold" style="font-size: 12px; letter-spacing: 0.08em; color: var(--primary-container);">ALUR LAYANAN</span>
+                <h2 class="mb-2" style="font-family: var(--font-heading); font-size: 30px; font-weight: 700; color: var(--on-surface);">Rental Mobil Jadi Lebih Mudah</h2>
+                <p class="text-muted mx-auto" style="max-width: 540px; font-size: 15px;">4 langkah praktis menyewa mobil lepas kunci di TripMate untuk mobilitas yang nyaman dan mandiri.</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="card border rounded-3 p-3.5 h-100 bg-white shadow-sm" style="border-color: var(--border-subtle) !important;">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white" style="width: 40px; height: 40px; background: var(--primary-container); font-size: 15px;">01</div>
+                            <span class="material-symbols-outlined text-muted" style="font-size: 22px;">search_check</span>
+                        </div>
+                        <h4 class="fw-bold mb-1.5" style="font-family: var(--font-heading); font-size: 16.5px; color: var(--on-surface);">Pilih Mobil</h4>
+                        <p class="text-muted mb-0" style="font-size: 13px; line-height: 1.55;">Cari unit yang cocok dengan rute dan kapasitas penumpang anggota keluargamu.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="card border rounded-3 p-3.5 h-100 bg-white shadow-sm" style="border-color: var(--border-subtle) !important;">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white" style="width: 40px; height: 40px; background: var(--primary-container); font-size: 15px;">02</div>
+                            <span class="material-symbols-outlined text-muted" style="font-size: 22px;">description</span>
+                        </div>
+                        <h4 class="fw-bold mb-1.5" style="font-family: var(--font-heading); font-size: 16.5px; color: var(--on-surface);">Ajukan Pemesanan</h4>
+                        <p class="text-muted mb-0" style="font-size: 13px; line-height: 1.55;">Tentukan tanggal sewa dan unggah dokumen identitas KTP &amp; SIM A secara aman.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="card border rounded-3 p-3.5 h-100 bg-white shadow-sm" style="border-color: var(--border-subtle) !important;">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white" style="width: 40px; height: 40px; background: var(--primary-container); font-size: 15px;">03</div>
+                            <span class="material-symbols-outlined text-muted" style="font-size: 22px;">verified_user</span>
+                        </div>
+                        <h4 class="fw-bold mb-1.5" style="font-family: var(--font-heading); font-size: 16.5px; color: var(--on-surface);">Verifikasi Admin</h4>
+                        <p class="text-muted mb-0" style="font-size: 13px; line-height: 1.55;">Tim admin memverifikasi ketersediaan unit dan menyetujui jadwal sewamu.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="card border rounded-3 p-3.5 h-100 bg-white shadow-sm" style="border-color: var(--border-subtle) !important;">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white" style="width: 40px; height: 40px; background: var(--primary-container); font-size: 15px;">04</div>
+                            <span class="material-symbols-outlined text-muted" style="font-size: 22px;">key</span>
+                        </div>
+                        <h4 class="fw-bold mb-1.5" style="font-family: var(--font-heading); font-size: 16.5px; color: var(--on-surface);">Ambil Kunci</h4>
+                        <p class="text-muted mb-0" style="font-size: 13px; line-height: 1.55;">Setelah pembayaran beres, ambil unit langsung di kantor dan nikmati perjalanan.</p>
                     </div>
                 </div>
             </div>
@@ -302,32 +328,40 @@
     </section>
 
     <!-- DESTINASI WISATA PILIHAN -->
-    <section id="destinasi" style="padding:76px 0;background:var(--surface-white);">
-        <div class="container">
-            <div class="text-center mb-5" data-aos="fade-up">
-                <span class="slbl">Inspirasi Perjalanan</span>
-                <h2 class="stitle">Destinasi Wisata <span>Pilihan</span></h2>
-                <p class="sdesc mx-auto" style="max-width:520px;">Pilih destinasi tujuanmu dan lihat rekomendasi armada yang paling aman untuk kondisi jalannya.</p>
+    <section id="destinasi" class="py-5" style="background: var(--surface);">
+        <div class="container py-3">
+            <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4">
+                <div>
+                    <span class="text-uppercase fw-semibold" style="font-size: 12px; letter-spacing: 0.08em; color: var(--primary-container);">INSPIRASI PERJALANAN</span>
+                    <h2 class="mb-1" style="font-family: var(--font-heading); font-size: 28px; font-weight: 700; color: var(--on-surface);">Destinasi Wisata Favorit</h2>
+                    <p class="text-muted mb-0" style="font-size: 14.5px;">Lihat rekomendasi mobil yang paling nyaman untuk rute destinasi tujuanmu.</p>
+                </div>
+                <a href="{{ route('customer.destinations.index') }}" class="btn btn-outline-dark btn-sm fw-semibold rounded-2 px-3 py-1.5" style="font-size: 13px;">
+                    Semua Destinasi &rarr;
+                </a>
             </div>
+
             <div class="row g-4">
                 @forelse($destinations as $dest)
-                    <div class="col-12 col-md-6 col-lg-4" data-aos="fade-up">
-                        <div class="mcard bg-white rounded-3 p-3 border shadow-none h-100" style="border-color:var(--border-subtle)!important;">
-                            <div class="mbody d-flex flex-column justify-content-between h-100">
-                                <div>
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <span class="mcat mb-0 text-muted" style="font-size:12px;font-weight:600;"><i class="fas fa-map-marker-alt me-1" style="color:#DC2626;"></i>{{ $dest->city }}, {{ $dest->province }}</span>
-                                        <span class="badge rounded-2" style="background:#F59E0B;color:#181212;font-size:11px;font-weight:600;">{{ $dest->terrain_type->label() }}</span>
-                                    </div>
-                                    <h3 class="mtit fw-semibold mb-2" style="font-size:17px;color:#18181B;">{{ $dest->name }}</h3>
-                                    <p class="mdesc text-muted mb-3" style="font-size:13px;line-height:1.6;">{{ \Illuminate\Support\Str::limit($dest->description ?? 'Destinasi wisata menarik siap dieksplorasi bersama TripMate.', 110) }}</p>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card border rounded-3 p-3 bg-white h-100 shadow-sm d-flex flex-column justify-content-between" style="border-color: var(--border-subtle) !important;">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="text-muted small fw-semibold">
+                                        <i class="fas fa-map-marker-alt me-1" style="color: var(--primary-container);"></i>{{ $dest->city }}, {{ $dest->province }}
+                                    </span>
+                                    <span class="badge rounded-pill fw-medium" style="background: var(--surface-container-high); color: var(--on-surface); font-size: 11px;">
+                                        {{ $dest->terrain_type->label() }}
+                                    </span>
                                 </div>
-                                <div class="mfoot mt-auto pt-3 border-top d-flex align-items-center justify-content-between" style="border-color:var(--border-subtle)!important;">
-                                    <small class="text-muted" style="font-size:12px;">Jalan: <strong class="text-dark">{{ $dest->road_condition->label() }}</strong></small>
-                                    <a href="{{ route('customer.vacation-plans.create', ['destination_id' => $dest->id]) }}" class="btn btn-sm btn-outline-danger rounded-2 px-3 fw-semibold" style="font-size:12px;">
-                                        Rencanakan <i class="fas fa-arrow-right ms-1"></i>
-                                    </a>
-                                </div>
+                                <h3 class="fw-bold mb-2" style="font-family: var(--font-heading); font-size: 17px; color: var(--on-surface);">{{ $dest->name }}</h3>
+                                <p class="text-muted mb-3" style="font-size: 13px; line-height: 1.6;">{{ \Illuminate\Support\Str::limit($dest->description ?? 'Destinasi wisata menarik siap dieksplorasi bersama armada TripMate.', 110) }}</p>
+                            </div>
+                            <div class="pt-3 border-top mt-auto d-flex align-items-center justify-content-between" style="border-color: var(--border-subtle) !important;">
+                                <small class="text-muted" style="font-size: 12px;">Kondisi: <strong>{{ $dest->road_condition->label() }}</strong></small>
+                                <a href="{{ route('customer.vacation-plans.create', ['destination_id' => $dest->id]) }}" class="btn btn-sm btn-outline-success rounded-2 px-3 fw-semibold" style="font-size: 12px; color: var(--primary); border-color: var(--primary);">
+                                    Rencanakan <i class="fas fa-arrow-right ms-1"></i>
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -337,62 +371,98 @@
                     </div>
                 @endforelse
             </div>
-            <div class="text-center mt-5">
-                <a href="{{ route('customer.destinations.index') }}" class="btn-red rounded-2"><i class="fas fa-map-marked-alt"></i>Lihat Semua Destinasi</a>
+        </div>
+    </section>
+
+    <!-- CALL TO ACTION BANNER (Dark Cinematic Stitch) -->
+    <section class="py-5" style="background: var(--surface);">
+        <div class="container">
+            <div class="rounded-4 p-4 p-md-5 text-white position-relative overflow-hidden shadow-lg" style="background-color: var(--inverse-surface);">
+                <div class="position-absolute end-0 bottom-0 pointer-events-none" style="width: 320px; height: 320px; background: radial-gradient(circle, rgba(24, 122, 91, 0.35) 0%, transparent 70%);"></div>
+                <div class="position-relative z-2 row align-items-center g-4">
+                    <div class="col-lg-8">
+                        <span class="text-uppercase fw-semibold" style="font-size: 12px; letter-spacing: 0.1em; color: var(--primary-fixed);">PERJALANAN MENANTI</span>
+                        <h2 class="text-white mt-1 mb-2" style="font-family: var(--font-heading); font-size: clamp(1.8rem, 3.2vw, 2.5rem); font-weight: 800; line-height: 1.2;">
+                            Siap Memulai Perjalananmu?
+                        </h2>
+                        <p class="text-white-50 mb-0" style="font-size: 15px; line-height: 1.6; max-width: 580px;">
+                            Temukan armada yang sesuai dan rencanakan agenda perjalananmu bersama TripMate hari ini dengan proses lepas kunci yang praktis dan terpercaya.
+                        </p>
+                    </div>
+                    <div class="col-lg-4 text-lg-end">
+                        <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                            <a href="{{ route('customer.vehicles.index') }}" class="btn text-white fw-semibold rounded-2 px-4 py-2.5 shadow-sm d-inline-flex align-items-center gap-1.5" style="background: var(--primary-container); font-size: 14.5px;">
+                                <span class="material-symbols-outlined" style="font-size: 18px;">directions_car</span>
+                                <span>Jelajahi Mobil</span>
+                            </a>
+                            <a href="{{ route('customer.vacation-plans.create') }}" class="btn btn-outline-light fw-semibold rounded-2 px-3 py-2.5" style="font-size: 14px;">
+                                Rekomendasi Cerdas
+                            </a>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- TESTIMONIALS -->
-    <section id="testimonials">
-        <div class="container">
-            <div class="text-center mb-5" data-aos="fade-up">
-                <span class="slbl">Kata Mereka</span>
-                <h2 class="stitle">Testimoni <span>Pelanggan</span></h2>
+    <!-- TESTIMONIALS SLIDER -->
+    <section id="testimonials" class="py-5" style="background: var(--surface-container-low);">
+        <div class="container py-3">
+            <div class="text-center mb-5">
+                <span class="text-uppercase fw-semibold" style="font-size: 12px; letter-spacing: 0.08em; color: var(--primary-container);">KATA MEREKA</span>
+                <h2 class="mb-2" style="font-family: var(--font-heading); font-size: 28px; font-weight: 700; color: var(--on-surface);">Testimoni Pelanggan</h2>
+                <p class="text-muted mx-auto" style="max-width: 500px; font-size: 14.5px;">Pengalaman nyata pelanggan yang telah menjelajah bersama armada TripMate.</p>
             </div>
-            <div class="swiper tesSwiper" data-aos="fade-up">
+
+            <div class="swiper tesSwiper">
                 <div class="swiper-wrapper">
                     <div class="swiper-slide">
-                        <div class="tescard rounded-3 p-4">
-                            <div class="tess mb-2"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                            <p class="testxt">Fitur rekomendasinya membantu banget waktu liburan bersama teman ke Puncak. Langsung dipilihkan SUV yang kuat menanjak dan muat koper banyak.</p>
-                            <div class="tesauth">
-                                <img src="{{ asset('landing/img/testimonial/5.jpg') }}" class="rounded-2" alt=""/>
+                        <div class="card border rounded-3 p-4 bg-white shadow-sm h-100" style="border-color: var(--border-subtle) !important;">
+                            <div class="mb-2 text-warning" style="font-size: 13px;">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                            </div>
+                            <p class="text-muted mb-4" style="font-size: 14px; line-height: 1.6;">"Fitur rekomendasinya membantu banget waktu liburan bersama teman ke Puncak. Langsung dipilihkan SUV yang kuat menanjak dan muat koper banyak."</p>
+                            <div class="d-flex align-items-center gap-2.5 pt-2 border-top" style="border-color: var(--border-subtle) !important;">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width: 36px; height: 36px; background: var(--primary-container); font-size: 13px;">M</div>
                                 <div>
-                                    <div class="tesnm">Marvie</div>
-                                    <div class="tesrl">Pelanggan TripMate</div>
+                                    <div class="fw-bold text-dark" style="font-size: 14px;">Marvie</div>
+                                    <div class="text-muted small" style="font-size: 12px;">Pelanggan TripMate Depok</div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="swiper-slide">
-                        <div class="tescard rounded-3 p-4">
-                            <div class="tess mb-2"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                            <p class="testxt">Unit bersih, AC dingin, dan proses booking sampai upload bukti bayar sangat cepat. Tidak perlu bingung tanya sana-sini.</p>
-                            <div class="tesauth">
-                                <img src="{{ asset('landing/img/testimonial/2.jpg') }}" class="rounded-2" alt=""/>
+                        <div class="card border rounded-3 p-4 bg-white shadow-sm h-100" style="border-color: var(--border-subtle) !important;">
+                            <div class="mb-2 text-warning" style="font-size: 13px;">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                            </div>
+                            <p class="text-muted mb-4" style="font-size: 14px; line-height: 1.6;">"Unit Avanza sangat bersih, AC dingin, dan proses booking sampai upload bukti bayar sangat cepat. Tidak perlu bingung tanya sana-sini."</p>
+                            <div class="d-flex align-items-center gap-2.5 pt-2 border-top" style="border-color: var(--border-subtle) !important;">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width: 36px; height: 36px; background: var(--primary-container); font-size: 13px;">B</div>
                                 <div>
-                                    <div class="tesnm">Budi Santoso</div>
-                                    <div class="tesrl">Traveler</div>
+                                    <div class="fw-bold text-dark" style="font-size: 14px;">Budi Santoso</div>
+                                    <div class="text-muted small" style="font-size: 12px;">Traveler Jakarta</div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="swiper-slide">
-                        <div class="tescard rounded-3 p-4">
-                            <div class="tess mb-2"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                            <p class="testxt">Transparan dari awal, tarif harian dan deposit jelas. Sangat memudahkan untuk trip bareng teman-teman kampus.</p>
-                            <div class="tesauth">
-                                <img src="{{ asset('landing/img/testimonial/3.jpg') }}" class="rounded-2" alt=""/>
+                        <div class="card border rounded-3 p-4 bg-white shadow-sm h-100" style="border-color: var(--border-subtle) !important;">
+                            <div class="mb-2 text-warning" style="font-size: 13px;">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                            </div>
+                            <p class="text-muted mb-4" style="font-size: 14px; line-height: 1.6;">"Transparan dari awal, tarif harian dan deposit jaminan jelas. Sangat memudahkan untuk trip bareng teman-teman kampus."</p>
+                            <div class="d-flex align-items-center gap-2.5 pt-2 border-top" style="border-color: var(--border-subtle) !important;">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width: 36px; height: 36px; background: var(--primary-container); font-size: 13px;">N</div>
                                 <div>
-                                    <div class="tesnm">Nadia Putri</div>
-                                    <div class="tesrl">Mahasiswi</div>
+                                    <div class="fw-bold text-dark" style="font-size: 14px;">Nadia Putri</div>
+                                    <div class="text-muted small" style="font-size: 12px;">Mahasiswi</div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="swiper-pagination mt-4" style="position:static;"></div>
+                <div class="swiper-pagination mt-4 position-relative"></div>
             </div>
         </div>
     </section>
