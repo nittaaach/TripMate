@@ -5,28 +5,27 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar Akun – TripMate</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
     <link href="{{ asset('landing/css/bootstrap.min.css') }}" rel="stylesheet"/>
     <link rel="stylesheet" href="{{ asset('landing/css/all.min.css') }}"/>
     <link rel="stylesheet" href="{{ asset('landing/css/style.css') }}"/>
     <style>
-        :root { --primary: #E63946; }
-        body { font-family: 'Poppins', sans-serif; background: #f8fafc; min-height: 100vh; }
+        :root { --primary: #DC2626; --dark: #181212; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #FAF7F5; min-height: 100vh; color: #18181B; }
         .auth-wrapper { min-height: 100vh; display: flex; align-items: stretch; }
 
         .auth-hero {
-            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #E63946 100%);
+            background: #181212;
             color: #fff;
             display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
-            padding: 3rem 3.5rem;
+            padding: 3.5rem;
             position: relative; overflow: hidden;
-        }
-        .auth-hero::before {
-            content: ''; position: absolute; top: -60px; right: -60px;
-            width: 320px; height: 320px; border-radius: 50%; background: rgba(230,57,70,.18);
+            border-right: 1px solid #261E1E;
         }
         .auth-hero .hero-brand {
-            font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 900; margin-bottom: .5rem;
+            font-family: 'Plus Jakarta Sans', sans-serif; font-size: 2.25rem; font-weight: 800; margin-bottom: .5rem;
         }
         .auth-hero .hero-brand span { color: var(--primary); }
         .auth-hero .hero-tagline { font-size: 1rem; font-weight: 300; opacity: .8; margin-bottom: 2rem; }
