@@ -15,8 +15,25 @@ class AccessControlTest extends TestCase
 
     public function test_guests_cannot_access_protected_customer_routes(): void
     {
+        $this->get(route('customer.dashboard'))->assertRedirect(route('login'));
         $this->get(route('customer.vacation-plans.create'))->assertRedirect(route('login'));
         $this->get(route('customer.bookings.index'))->assertRedirect(route('login'));
+    }
+
+    public function test_authenticated_customer_can_access_customer_dashboard(): void
+    {
+        $customer = User::create([
+            'name' => 'Customer',
+            'email' => 'customer@test.com',
+            'password' => 'secret',
+            'role' => UserRole::Customer,
+        ]);
+
+        $this->actingAs($customer)
+            ->get(route('customer.dashboard'))
+            ->assertOk()
+            ->assertSee('Dashboard Saya')
+            ->assertSee($customer->name);
     }
 
     public function test_customer_cannot_access_admin_dashboard(): void

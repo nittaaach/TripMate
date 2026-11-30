@@ -53,6 +53,9 @@ Route::prefix('vehicles')->as('customer.vehicles.')->group(function () {
 // Authenticated Customer Routes
 // ==========================================
 Route::middleware('auth')->as('customer.')->group(function () {
+    // 0. Dashboard Pelanggan
+    Route::get('/dashboard', [Customer\DashboardController::class, 'index'])->name('dashboard');
+
     // 1. Vacation Plans (Wizard Liburan & Rekomendasi)
     Route::prefix('vacation-plans')->as('vacation-plans.')->group(function () {
         Route::get('/', [Customer\VacationPlanController::class, 'index'])->name('index');

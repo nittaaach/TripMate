@@ -11,10 +11,28 @@
         <div class="container">
             <div class="row align-items-center g-5" style="min-height:88vh;">
                 <div class="col-lg-6">
-                    <div class="hbadge">
-                        <div class="hbi"><i class="fas fa-star"></i></div>
-                        <span>Platform Rental Mobil Cerdas di Indonesia</span>
-                    </div>
+                    @auth
+                        <div class="p-3 mb-4 rounded-3 text-white d-flex align-items-center justify-content-between gap-3 flex-wrap shadow-sm"
+                             style="background:rgba(15,23,42,.88);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);">
+                            <div>
+                                <small class="text-white-50 d-block" style="font-size:.7rem;letter-spacing:.05em;">SELAMAT DATANG KEMBALI</small>
+                                <strong style="font-size:.95rem;"><i class="fas fa-user-circle me-1 text-danger"></i>{{ auth()->user()->name }}</strong>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="{{ route('customer.dashboard') }}" class="btn btn-sm text-white fw-bold px-3 py-1" style="background:var(--primary);border-radius:8px;font-size:.78rem;">
+                                    <i class="fas fa-th-large me-1"></i>Dashboard Saya
+                                </a>
+                                <a href="{{ route('customer.bookings.index') }}" class="btn btn-sm btn-outline-light px-3 py-1" style="border-radius:8px;font-size:.78rem;">
+                                    Pesanan Saya
+                                </a>
+                            </div>
+                        </div>
+                    @else
+                        <div class="hbadge">
+                            <div class="hbi"><i class="fas fa-star"></i></div>
+                            <span>Platform Rental Mobil Cerdas di Indonesia</span>
+                        </div>
+                    @endauth
                     <h1 class="htitle">Temukan <span class="hl">Mobil Ideal</span><br/>untuk Setiap Perjalanan</h1>
                     <p class="hdesc">Bingung memilih mobil yang pas untuk medan pegunungan, pantai, atau perjalanan keluarga? Sistem rekomendasi TripMate menyaring armada terbaik sesuai rute, kapasitas, dan anggaranmu.</p>
                     <div class="d-flex flex-wrap gap-3 mb-2">

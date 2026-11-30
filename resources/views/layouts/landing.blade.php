@@ -59,6 +59,7 @@
                     <li class="nav-item"><a class="nav-link" href="{{ url('/#destinasi') }}">Destinasi</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ url('/#testimonials') }}">Testimoni</a></li>
                     @auth
+                        <li class="nav-item"><a class="nav-link" href="{{ route('customer.dashboard') }}">Dashboard</a></li>
                         <li class="nav-item"><a class="nav-link" href="{{ route('customer.vacation-plans.index') }}">Rencana Saya</a></li>
                         <li class="nav-item"><a class="nav-link" href="{{ route('customer.bookings.index') }}">Pesanan</a></li>
                     @endauth
@@ -71,6 +72,10 @@
                     @else
                         @if(auth()->user()->isAdmin() || auth()->user()->isStaff())
                             <a href="{{ route('admin.dashboard') }}" class="nav-link" style="font-weight:600;color:var(--secondary);">Admin</a>
+                        @else
+                            <a href="{{ route('customer.dashboard') }}" class="nav-link fw-bold" style="color:var(--primary);">
+                                <i class="fas fa-th-large me-1"></i>Dashboard
+                            </a>
                         @endif
                         <a href="{{ route('customer.vacation-plans.create') }}" class="nav-link nav-cta"><i class="fas fa-magic me-1"></i>Rekomendasi</a>
                         <form action="{{ route('logout') }}" method="POST" class="d-inline">

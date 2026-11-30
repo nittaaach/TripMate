@@ -78,6 +78,7 @@
                     <li class="nav-item"><a class="nav-link" href="{{ route('customer.vehicles.index') }}">Armada</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('customer.destinations.index') }}">Destinasi</a></li>
                     @auth
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('customer.dashboard') ? 'active' : '' }}" href="{{ route('customer.dashboard') }}">Dashboard</a></li>
                         <li class="nav-item"><a class="nav-link" href="{{ route('customer.vacation-plans.index') }}">Rencana Saya</a></li>
                         <li class="nav-item"><a class="nav-link" href="{{ route('customer.bookings.index') }}">Pesanan</a></li>
                     @endauth
@@ -100,6 +101,9 @@
                                 <i class="fas fa-user me-1"></i>{{ auth()->user()->name }}
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{{ route('customer.dashboard') }}">
+                                    <i class="fas fa-th-large me-2 text-primary"></i>Dashboard Saya
+                                </a></li>
                                 <li><a class="dropdown-item" href="{{ route('customer.bookings.index') }}">
                                     <i class="fas fa-calendar-check me-2 text-primary"></i>Pesanan Saya
                                 </a></li>

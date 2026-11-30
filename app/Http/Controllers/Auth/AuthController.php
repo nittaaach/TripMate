@@ -34,7 +34,7 @@ class AuthController extends Controller
                 return redirect()->intended(route('admin.dashboard'));
             }
 
-            return redirect()->intended(route('home'));
+            return redirect()->intended(route('customer.dashboard'));
         }
 
         return back()->withErrors([
@@ -67,7 +67,7 @@ class AuthController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('home')->with('success', 'Pendaftaran berhasil! Selamat datang di TripMate.');
+        return redirect()->route('customer.dashboard')->with('success', 'Pendaftaran berhasil! Selamat datang di TripMate.');
     }
 
     public function logout(Request $request): RedirectResponse
