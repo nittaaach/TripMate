@@ -14,128 +14,176 @@
 @endpush
 
 @section('content')
-<!-- Stats Cards (Grid 1 -> 2 -> 4) -->
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-        <div>
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Total Armada Mobil</span>
-            <div class="text-3xl font-extrabold text-slate-900 mt-2">{{ $stats['total_vehicles'] }}</div>
-        </div>
-        <span class="text-xs text-emerald-600 font-semibold mt-2 block">{{ $stats['active_vehicles'] }} Unit Aktif Disewakan</span>
-    </div>
-
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-        <div>
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Booking Menunggu Bayar</span>
-            <div class="text-3xl font-extrabold text-amber-600 mt-2">{{ $stats['pending_bookings'] }}</div>
-        </div>
-        <span class="text-xs text-slate-400 mt-2 block">Hold maksimal 24 jam</span>
-    </div>
-
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-        <div>
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Verifikasi Pembayaran</span>
-            <div class="text-3xl font-extrabold text-blue-600 mt-2">{{ $stats['pending_payments'] }}</div>
-        </div>
-        <span class="text-xs text-slate-400 mt-2 block">Menunggu verifikasi bukti transfer</span>
-    </div>
-
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-        <div>
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Pendapatan Terverifikasi</span>
-            <div class="text-xl sm:text-2xl font-black text-emerald-600 mt-2 whitespace-nowrap">
-                Rp {{ number_format($stats['total_revenue'], 0, ',', '.') }}
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 h-100" style="border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+            <div class="card-body p-4 d-flex align-items-center gap-3">
+                <div style="width:48px;height:48px;border-radius:12px;background:#fff1f2;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="fas fa-car" style="color:var(--primary);font-size:1.2rem;"></i>
+                </div>
+                <div>
+                    <div style="font-size:.78rem;color:#64748b;font-weight:600;">Total Armada Mobil</div>
+                    <div style="font-size:1.5rem;font-weight:700;color:#0f172a;">{{ $stats['total_vehicles'] }}</div>
+                    <div style="font-size:.72rem;color:#16a34a;font-weight:600;">{{ $stats['active_vehicles'] }} Unit Aktif Disewakan</div>
+                </div>
             </div>
         </div>
-        <span class="text-xs text-slate-400 mt-2 block">Dari transaksi berstatus Lunas</span>
     </div>
-</div>
 
-<!-- Operational Monitoring Map for All Active Bookings -->
-<div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mb-8">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-        <div>
-            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                <span>🗺️</span> Peta Monitoring Titik Serah Terima Booking Aktif
-            </h3>
-            <p class="text-xs text-slate-500 mt-0.5">Pemantauan lokasi penjemputan armada yang sedang pending, confirmed, atau ongoing</p>
-        </div>
-        <div class="flex items-center gap-3 text-xs text-slate-500">
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Pending</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Confirmed</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Ongoing</span>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 h-100" style="border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+            <div class="card-body p-4 d-flex align-items-center gap-3">
+                <div style="width:48px;height:48px;border-radius:12px;background:#fffbeb;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="fas fa-clock" style="color:#d97706;font-size:1.2rem;"></i>
+                </div>
+                <div>
+                    <div style="font-size:.78rem;color:#64748b;font-weight:600;">Booking Menunggu Bayar</div>
+                    <div style="font-size:1.5rem;font-weight:700;color:#d97706;">{{ $stats['pending_bookings'] }}</div>
+                    <div style="font-size:.72rem;color:#94a3b8;">Hold maksimal 24 jam</div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <div id="admin-monitoring-map" class="h-80 w-full rounded-xl border border-slate-200 shadow-inner"></div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 h-100" style="border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+            <div class="card-body p-4 d-flex align-items-center gap-3">
+                <div style="width:48px;height:48px;border-radius:12px;background:#eff6ff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="fas fa-file-invoice-dollar" style="color:#2563eb;font-size:1.2rem;"></i>
+                </div>
+                <div>
+                    <div style="font-size:.78rem;color:#64748b;font-weight:600;">Verifikasi Pembayaran</div>
+                    <div style="font-size:1.5rem;font-weight:700;color:#2563eb;">{{ $stats['pending_payments'] }}</div>
+                    <div style="font-size:.72rem;color:#94a3b8;">Menunggu verifikasi bukti transfer</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 h-100" style="border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+            <div class="card-body p-4 d-flex align-items-center gap-3">
+                <div style="width:48px;height:48px;border-radius:12px;background:#f0fdf4;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="fas fa-wallet" style="color:#16a34a;font-size:1.2rem;"></i>
+                </div>
+                <div>
+                    <div style="font-size:.78rem;color:#64748b;font-weight:600;">Pendapatan Terverifikasi</div>
+                    <div style="font-size:1.1rem;font-weight:700;color:#16a34a;white-space:nowrap;">
+                        Rp {{ number_format($stats['total_revenue'], 0, ',', '.') }}
+                    </div>
+                    <div style="font-size:.72rem;color:#94a3b8;">Dari transaksi berstatus Lunas</div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+<!-- Operational Monitoring Map -->
+<div class="card border-0 mb-4" style="border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+    <div class="card-body p-4">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+            <div>
+                <h6 class="fw-bold mb-1" style="color:#0f172a;">🗺️ Peta Monitoring Titik Serah Terima Booking Aktif</h6>
+                <p class="mb-0" style="font-size:.75rem;color:#64748b;">Pemantauan lokasi penjemputan armada yang sedang pending, confirmed, atau ongoing</p>
+            </div>
+            <div class="d-flex align-items-center gap-3" style="font-size:.72rem;color:#64748b;">
+                <span class="d-flex align-items-center gap-1">
+                    <span style="width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block;"></span> Pending
+                </span>
+                <span class="d-flex align-items-center gap-1">
+                    <span style="width:10px;height:10px;border-radius:50%;background:#3b82f6;display:inline-block;"></span> Confirmed
+                </span>
+                <span class="d-flex align-items-center gap-1">
+                    <span style="width:10px;height:10px;border-radius:50%;background:#a855f7;display:inline-block;"></span> Ongoing
+                </span>
+            </div>
+        </div>
+        <div id="admin-monitoring-map" style="height:320px;width:100%;border-radius:10px;border:1px solid #e2e8f0;"></div>
+    </div>
+</div>
+
+<!-- Pending Payments & Recent Bookings -->
+<div class="row g-4">
     <!-- Pending Payments Queue -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
-        <div>
-            <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
-                <h3 class="text-base font-bold text-slate-900">Perlu Verifikasi Pembayaran</h3>
-                <a href="{{ route('admin.payments.index', ['status' => 'pending']) }}" class="text-xs font-semibold text-blue-600 hover:underline">Semua →</a>
-            </div>
+    <div class="col-lg-6">
+        <div class="card border-0 h-100" style="border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                    <h6 class="fw-bold mb-0" style="color:#0f172a;">Perlu Verifikasi Pembayaran</h6>
+                    <a href="{{ route('admin.payments.index', ['status' => 'pending']) }}" style="font-size:.75rem;font-weight:600;color:#2563eb;">Semua →</a>
+                </div>
 
-            <div class="divide-y divide-slate-100">
                 @forelse($pendingPayments as $p)
-                    <div class="py-3 flex items-center justify-between gap-3 text-xs">
-                        <div class="min-w-0 flex-1">
-                            <strong class="text-slate-900 block font-mono">{{ $p->booking->booking_code }}</strong>
-                            <span class="text-slate-600 block truncate">{{ $p->booking->user->name }} • {{ $p->booking->vehicle->brand }} {{ $p->booking->vehicle->model }}</span>
-                            <span class="block text-blue-600 font-bold mt-0.5 whitespace-nowrap">Rp {{ number_format((float) $p->amount, 0, ',', '.') }}</span>
+                    <div class="d-flex align-items-center justify-content-between gap-3 py-2 border-bottom" style="font-size:.75rem;">
+                        <div class="min-w-0 flex-grow-1">
+                            <strong class="d-block font-monospace" style="color:#0f172a;">{{ $p->booking->booking_code }}</strong>
+                            <span class="d-block text-truncate" style="color:#475569;">{{ $p->booking->user->name }} • {{ $p->booking->vehicle->brand }} {{ $p->booking->vehicle->model }}</span>
+                            <span class="d-block fw-bold mt-1" style="color:#2563eb;white-space:nowrap;">Rp {{ number_format((float) $p->amount, 0, ',', '.') }}</span>
                         </div>
-                        <div class="flex items-center space-x-2 shrink-0">
+                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
                             @if($p->proof_path)
-                                <a href="{{ asset('storage/' . $p->proof_path) }}" target="_blank" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-xs whitespace-nowrap">
+                                <a href="{{ asset('storage/' . $p->proof_path) }}" target="_blank" class="btn btn-sm btn-outline-secondary" style="border-radius:8px;font-size:.7rem;">
                                     Bukti
                                 </a>
                             @endif
                             <form action="{{ route('admin.payments.verify', $p) }}" method="POST">
                                 @csrf
                                 @method('PATCH')
-                                <button type="submit" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg text-xs whitespace-nowrap">
+                                <button type="submit" class="btn btn-sm text-white" style="background:#16a34a;border-radius:8px;font-size:.7rem;">
                                     Verifikasi
                                 </button>
                             </form>
                         </div>
                     </div>
                 @empty
-                    <p class="text-xs text-slate-400 py-6 text-center">Tidak ada pembayaran yang menunggu verifikasi.</p>
+                    <p class="text-center py-4 mb-0" style="font-size:.75rem;color:#94a3b8;">Tidak ada pembayaran yang menunggu verifikasi.</p>
                 @endforelse
             </div>
         </div>
     </div>
 
     <!-- Recent Bookings -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
-        <div>
-            <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
-                <h3 class="text-base font-bold text-slate-900">Booking Terbaru</h3>
-                <a href="{{ route('admin.bookings.index') }}" class="text-xs font-semibold text-blue-600 hover:underline">Semua →</a>
-            </div>
+    <div class="col-lg-6">
+        <div class="card border-0 h-100" style="border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                    <h6 class="fw-bold mb-0" style="color:#0f172a;">Booking Terbaru</h6>
+                    <a href="{{ route('admin.bookings.index') }}" style="font-size:.75rem;font-weight:600;color:#2563eb;">Semua →</a>
+                </div>
 
-            <div class="divide-y divide-slate-100">
                 @forelse($recentBookings as $b)
-                    <div class="py-3 flex items-center justify-between gap-3 text-xs">
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center space-x-2">
-                                <strong class="text-slate-900 font-mono">{{ $b->booking_code }}</strong>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap {{ $b->status->value === 'confirmed' ? 'bg-blue-100 text-blue-800' : ($b->status->value === 'pending' ? 'bg-amber-100 text-amber-800' : ($b->status->value === 'ongoing' ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-700')) }}">
+                    <div class="d-flex align-items-center justify-content-between gap-3 py-2 border-bottom" style="font-size:.75rem;">
+                        <div class="min-w-0 flex-grow-1">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <strong class="font-monospace" style="color:#0f172a;">{{ $b->booking_code }}</strong>
+                                @php
+                                    $badgeBg = match($b->status->value) {
+                                        'confirmed' => '#dbeafe',
+                                        'pending'   => '#fef3c7',
+                                        'ongoing'   => '#f3e8ff',
+                                        default     => '#f1f5f9',
+                                    };
+                                    $badgeColor = match($b->status->value) {
+                                        'confirmed' => '#1d4ed8',
+                                        'pending'   => '#92400e',
+                                        'ongoing'   => '#6b21a8',
+                                        default     => '#475569',
+                                    };
+                                @endphp
+                                <span class="badge rounded-pill" style="background:{{ $badgeBg }};color:{{ $badgeColor }};font-size:.65rem;">
                                     {{ $b->status->label() }}
                                 </span>
                             </div>
-                            <span class="text-slate-600 block truncate mt-0.5">{{ $b->user->name }} • {{ $b->vehicle->brand }} {{ $b->vehicle->model }}</span>
-                            <span class="text-slate-400 block text-[11px] whitespace-nowrap">{{ $b->pickup_datetime->format('d M, H:i') }} - {{ $b->return_datetime->format('d M Y, H:i') }}</span>
+                            <span class="d-block text-truncate" style="color:#475569;">{{ $b->user->name }} • {{ $b->vehicle->brand }} {{ $b->vehicle->model }}</span>
+                            <span class="d-block" style="color:#94a3b8;font-size:.68rem;white-space:nowrap;">{{ $b->pickup_datetime->format('d M, H:i') }} - {{ $b->return_datetime->format('d M Y, H:i') }}</span>
                         </div>
-                        <a href="{{ route('admin.bookings.show', $b) }}" class="px-3 py-1.5 border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold rounded-lg shrink-0 whitespace-nowrap">
+                        <a href="{{ route('admin.bookings.show', $b) }}" class="btn btn-sm btn-outline-secondary flex-shrink-0" style="border-radius:8px;font-size:.7rem;white-space:nowrap;">
                             Detail
                         </a>
                     </div>
                 @empty
-                    <p class="text-xs text-slate-400 py-6 text-center">Belum ada transaksi booking.</p>
+                    <p class="text-center py-4 mb-0" style="font-size:.75rem;color:#94a3b8;">Belum ada transaksi booking.</p>
                 @endforelse
             </div>
         </div>

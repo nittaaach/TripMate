@@ -2,98 +2,295 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Admin Panel — TripMate')</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>@yield('title', 'Admin Panel – TripMate')</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="{{ asset('landing/css/bootstrap.min.css') }}" rel="stylesheet"/>
+    <link rel="stylesheet" href="{{ asset('landing/css/all.min.css') }}"/>
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        :root {
+            --sidebar-bg: #0f172a;
+            --sidebar-hover: #1e293b;
+            --sidebar-active: #E63946;
+            --sidebar-text: #cbd5e1;
+            --sidebar-width: 260px;
+            --topbar-h: 64px;
+            --primary: #E63946;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        /* ───── SIDEBAR ───── */
+        #sidebar {
+            position: fixed;
+            top: 0; left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--sidebar-bg);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            overflow-y: auto;
+            transition: transform .3s ease;
+        }
+        #sidebar .sidebar-brand {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,.07);
+        }
+        #sidebar .brand-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -.5px;
+        }
+        #sidebar .brand-name span { color: var(--primary); }
+        #sidebar .brand-role {
+            font-size: .7rem;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        #sidebar .nav-section {
+            padding: .5rem 1rem .25rem;
+            font-size: .65rem;
+            font-weight: 600;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+        }
+        #sidebar .nav-link {
+            display: flex;
+            align-items: center;
+            gap: .65rem;
+            padding: .6rem 1.25rem;
+            margin: .15rem .75rem;
+            border-radius: 8px;
+            color: var(--sidebar-text);
+            font-size: .82rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: background .15s, color .15s;
+        }
+        #sidebar .nav-link i { width: 16px; text-align: center; font-size: .85rem; }
+        #sidebar .nav-link:hover { background: var(--sidebar-hover); color: #fff; }
+        #sidebar .nav-link.active { background: var(--sidebar-active); color: #fff; }
+        #sidebar .sidebar-footer {
+            margin-top: auto;
+            padding: 1rem 1.25rem;
+            border-top: 1px solid rgba(255,255,255,.07);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* ───── MAIN WRAPPER ───── */
+        #main-wrapper {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ───── TOPBAR ───── */
+        #topbar-admin {
+            height: var(--topbar-h);
+            background: #fff;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        #topbar-admin .page-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #0f172a;
+        }
+        #topbar-admin .topbar-user {
+            font-size: .82rem;
+            color: #64748b;
+        }
+        #topbar-admin .topbar-user strong { color: #0f172a; }
+
+        /* ───── CONTENT ───── */
+        #content-area {
+            padding: 1.75rem 2rem;
+            flex: 1;
+        }
+
+        /* ───── ALERT BOXES ───── */
+        .alert-success-tm {
+            background: #dcfce7;
+            border-left: 4px solid #22c55e;
+            color: #14532d;
+            padding: .75rem 1rem;
+            border-radius: 0 8px 8px 0;
+            font-size: .84rem;
+            margin-bottom: 1rem;
+        }
+        .alert-error-tm {
+            background: #fee2e2;
+            border-left: 4px solid #ef4444;
+            color: #7f1d1d;
+            padding: .75rem 1rem;
+            border-radius: 0 8px 8px 0;
+            font-size: .84rem;
+            margin-bottom: 1rem;
+        }
+
+        /* ───── CARDS ───── */
+        .card-tm {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.04);
+        }
+
+        /* ───── BADGE STATUS ───── */
+        .badge-status {
+            padding: .3em .7em;
+            border-radius: 999px;
+            font-size: .72rem;
+            font-weight: 600;
+        }
+
+        /* Mobile sidebar toggle */
+        @media (max-width: 991.98px) {
+            #sidebar { transform: translateX(-100%); }
+            #sidebar.show { transform: translateX(0); }
+            #main-wrapper { margin-left: 0; }
+            #sidebar-overlay {
+                display: none;
+                position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 999;
+            }
+            #sidebar-overlay.show { display: block; }
+        }
     </style>
     @stack('styles')
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex">
-    <!-- Sidebar -->
-    <aside class="w-64 bg-slate-900 text-white flex flex-col min-h-screen">
-        <div class="p-6 border-b border-slate-800">
-            <a href="{{ route('admin.dashboard') }}" class="text-xl font-bold tracking-tight text-white flex items-center space-x-2">
-                <span>TripMate <span class="text-blue-400 font-normal text-sm">Staff</span></span>
-            </a>
-            <p class="text-xs text-slate-400 mt-1">{{ auth()->user()->role->label() }}</p>
+<body>
+
+    <!-- Sidebar Overlay (mobile) -->
+    <div id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-name">Trip<span>Mate</span></div>
+            <div class="brand-role">
+                <i class="fas fa-shield-alt me-1"></i>{{ auth()->user()->role->label() ?? 'Admin Panel' }}
+            </div>
         </div>
 
-        <nav class="flex-grow p-4 space-y-1.5 text-sm font-medium">
-            <a href="{{ route('admin.dashboard') }}" class="flex items-center px-3 py-2 rounded-lg {{ request()->routeIs('admin.dashboard') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">
-                Dashboard
+        <nav class="py-2">
+            <a href="{{ route('admin.dashboard') }}"
+               class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
             </a>
-            <a href="{{ route('admin.bookings.index') }}" class="flex items-center px-3 py-2 rounded-lg {{ request()->routeIs('admin.bookings.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">
-                Kelola Booking
+
+            <div class="nav-section">Operasional</div>
+            <a href="{{ route('admin.bookings.index') }}"
+               class="nav-link {{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}">
+                <i class="fas fa-calendar-check"></i> Kelola Booking
             </a>
-            <a href="{{ route('admin.payments.index') }}" class="flex items-center px-3 py-2 rounded-lg {{ request()->routeIs('admin.payments.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">
-                Verifikasi Pembayaran
+            <a href="{{ route('admin.payments.index') }}"
+               class="nav-link {{ request()->routeIs('admin.payments.*') ? 'active' : '' }}">
+                <i class="fas fa-money-bill-wave"></i> Verifikasi Pembayaran
             </a>
-            <a href="{{ route('admin.maintenance.index') }}" class="flex items-center px-3 py-2 rounded-lg {{ request()->routeIs('admin.maintenance.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">
-                Jadwal Perawatan (Maintenance)
+            <a href="{{ route('admin.maintenance.index') }}"
+               class="nav-link {{ request()->routeIs('admin.maintenance.*') ? 'active' : '' }}">
+                <i class="fas fa-tools"></i> Jadwal Maintenance
             </a>
 
             @if(auth()->user()->isAdmin())
-                <div class="pt-4 pb-1 text-xs font-semibold text-slate-400 uppercase tracking-wider px-3">Master Data (Admin)</div>
-                <a href="{{ route('admin.vehicles.index') }}" class="flex items-center px-3 py-2 rounded-lg {{ request()->routeIs('admin.vehicles.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">
-                    Armada Kendaraan
+                <div class="nav-section">Master Data</div>
+                <a href="{{ route('admin.vehicles.index') }}"
+                   class="nav-link {{ request()->routeIs('admin.vehicles.*') ? 'active' : '' }}">
+                    <i class="fas fa-car"></i> Armada Kendaraan
                 </a>
-                <a href="{{ route('admin.destinations.index') }}" class="flex items-center px-3 py-2 rounded-lg {{ request()->routeIs('admin.destinations.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">
-                    Destinasi Wisata
+                <a href="{{ route('admin.destinations.index') }}"
+                   class="nav-link {{ request()->routeIs('admin.destinations.*') ? 'active' : '' }}">
+                    <i class="fas fa-map-marked-alt"></i> Destinasi Wisata
                 </a>
             @endif
         </nav>
 
-        <div class="p-4 border-t border-slate-800 flex items-center justify-between">
-            <a href="{{ route('home') }}" class="text-xs text-blue-400 hover:underline">← Ke Situs Utama</a>
-            <form action="{{ route('logout') }}" method="POST">
+        <div class="sidebar-footer">
+            <a href="{{ route('home') }}" class="text-decoration-none" style="font-size:.75rem;color:#60a5fa;">
+                <i class="fas fa-arrow-left me-1"></i>Ke Situs Utama
+            </a>
+            <form action="{{ route('logout') }}" method="POST" class="d-inline">
                 @csrf
-                <button type="submit" class="text-xs text-red-400 hover:underline">Keluar</button>
+                <button type="submit" style="background:none;border:none;font-size:.75rem;color:#f87171;cursor:pointer;">
+                    <i class="fas fa-sign-out-alt me-1"></i>Keluar
+                </button>
             </form>
         </div>
     </aside>
 
-    <!-- Main Content Area -->
-    <div class="flex-grow flex flex-col min-w-0">
-        <!-- Topbar -->
-        <header class="bg-white border-b border-slate-200 h-16 flex items-center justify-between px-8">
-            <h1 class="text-lg font-semibold text-slate-800">@yield('page_title', 'Dashboard')</h1>
-            <div class="text-sm text-slate-600">
-                Halo, <span class="font-semibold text-slate-900">{{ auth()->user()->name }}</span>
+    <!-- MAIN WRAPPER -->
+    <div id="main-wrapper">
+        <!-- TOPBAR -->
+        <header id="topbar-admin">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-sm btn-light d-lg-none" onclick="toggleSidebar()" style="border:1px solid #e2e8f0;">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <span class="page-title">@yield('page_title', 'Dashboard')</span>
+            </div>
+            <div class="topbar-user">
+                Halo, <strong>{{ auth()->user()->name }}</strong>
             </div>
         </header>
 
-        <!-- Flash messages -->
-        <div class="px-8 mt-6">
+        <!-- CONTENT -->
+        <main id="content-area">
             @if(session('success'))
-                <div class="bg-emerald-50 border-l-4 border-emerald-500 p-4 rounded-r-md text-emerald-800 text-sm mb-4">
-                    {{ session('success') }}
+                <div class="alert-success-tm">
+                    <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
                 </div>
             @endif
             @if(session('error'))
-                <div class="bg-rose-50 border-l-4 border-rose-500 p-4 rounded-r-md text-rose-800 text-sm mb-4">
-                    {{ session('error') }}
+                <div class="alert-error-tm">
+                    <i class="fas fa-times-circle me-2"></i>{{ session('error') }}
                 </div>
             @endif
             @if($errors->any())
-                <div class="bg-rose-50 border-l-4 border-rose-500 p-4 rounded-r-md text-rose-800 text-sm mb-4">
-                    <p class="font-semibold mb-1">Terdapat beberapa kesalahan input:</p>
-                    <ul class="list-disc list-inside text-xs space-y-0.5">
+                <div class="alert-error-tm">
+                    <p class="fw-semibold mb-1">Terdapat beberapa kesalahan input:</p>
+                    <ul class="mb-0 ps-3" style="font-size:.8rem;">
                         @foreach($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
                     </ul>
                 </div>
             @endif
-        </div>
 
-        <main class="p-8 flex-grow">
             @yield('content')
         </main>
     </div>
+
+    <script src="{{ asset('landing/js/jquery-3.7.1.min.js') }}"></script>
+    <script src="{{ asset('landing/js/bootstrap.bundle.min.js') }}"></script>
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+            document.getElementById('sidebar-overlay').classList.toggle('show');
+        }
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('show');
+            document.getElementById('sidebar-overlay').classList.remove('show');
+        }
+    </script>
     @stack('scripts')
 </body>
 </html>

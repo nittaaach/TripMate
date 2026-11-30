@@ -1,80 +1,83 @@
 @extends('layouts.admin')
 
-@section('title', 'Kelola Destinasi Wisata — Admin TripMate')
+@section('title', 'Kelola Destinasi Wisata – Admin TripMate')
 @section('page_title', 'Master Data: Destinasi Wisata')
 
 @section('content')
-<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-    <p class="text-sm text-slate-500">Kelola master lokasi wisata, koordinat, dan kondisi jalan untuk mesin rekomendasi</p>
-    <a href="{{ route('admin.destinations.create') }}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow transition self-start sm:self-auto whitespace-nowrap">
-        + Tambah Destinasi
+<div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3 mb-4">
+    <p class="text-muted mb-0" style="font-size:.875rem;">Kelola master lokasi wisata, koordinat, dan kondisi jalan untuk mesin rekomendasi</p>
+    <a href="{{ route('admin.destinations.create') }}" class="btn btn-sm fw-bold text-white shadow-sm"
+       style="background:var(--primary);border-radius:10px;padding:.5rem 1.25rem;">
+        <i class="fas fa-plus me-1"></i>Tambah Destinasi
     </a>
 </div>
 
-<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-    <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs min-w-[700px]">
-            <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold tracking-wider whitespace-nowrap">
-                    <th class="p-4">Nama Destinasi</th>
-                    <th class="p-4">Kota / Provinsi</th>
-                    <th class="p-4">Tipe Medan</th>
-                    <th class="p-4">Kondisi Jalan</th>
-                    <th class="p-4">Koordinat</th>
-                    <th class="p-4">Status</th>
-                    <th class="p-4 text-right">Aksi</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-                @forelse($destinations as $dest)
-                    <tr class="hover:bg-slate-50/50">
-                        <td class="p-4 whitespace-nowrap">
-                            <strong class="text-sm text-slate-900 block">{{ $dest->name }}</strong>
-                            <span class="text-slate-400 font-mono text-[11px]">{{ $dest->slug }}</span>
-                        </td>
-                        <td class="p-4 text-slate-600 whitespace-nowrap">{{ $dest->city }}, {{ $dest->province ?? '—' }}</td>
-                        <td class="p-4 whitespace-nowrap">
-                            <span class="px-2.5 py-0.5 bg-blue-50 text-blue-700 font-semibold rounded-full">{{ $dest->terrain_type->label() }}</span>
-                        </td>
-                        <td class="p-4 whitespace-nowrap">
-                            <span class="px-2.5 py-0.5 bg-amber-50 text-amber-800 font-semibold rounded-full">{{ $dest->road_condition->label() }}</span>
-                        </td>
-                        <td class="p-4 font-mono text-[11px] text-slate-500 whitespace-nowrap">
-                            @if($dest->latitude && $dest->longitude)
-                                {{ number_format($dest->latitude, 4) }}, {{ number_format($dest->longitude, 4) }}
-                            @else
-                                —
-                            @endif
-                        </td>
-                        <td class="p-4 whitespace-nowrap">
-                            <span class="px-2.5 py-0.5 rounded-full font-semibold {{ $dest->is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' }}">
-                                {{ $dest->is_active ? 'Aktif' : 'Nonaktif' }}
-                            </span>
-                        </td>
-                        <td class="p-4 text-right space-x-2 whitespace-nowrap">
-                            <a href="{{ route('admin.destinations.edit', $dest) }}" class="px-2.5 py-1.5 border border-slate-300 rounded text-slate-700 hover:bg-slate-100 font-semibold inline-block">
-                                Edit
-                            </a>
-                            <form action="{{ route('admin.destinations.destroy', $dest) }}" method="POST" class="inline" onsubmit="return confirm('Hapus destinasi ini?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="px-2.5 py-1.5 text-rose-600 hover:bg-rose-50 rounded font-semibold">
-                                    Hapus
-                                </button>
-                            </form>
-                        </td>
+<div class="card border-0" style="border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-sm mb-0" style="font-size:.78rem;min-width:700px;">
+                <thead style="background:#f8fafc;">
+                    <tr style="color:#64748b;font-weight:700;text-transform:uppercase;font-size:.68rem;white-space:nowrap;">
+                        <th class="px-4 py-3">Nama Destinasi</th>
+                        <th class="px-4 py-3">Kota / Provinsi</th>
+                        <th class="px-4 py-3">Tipe Medan</th>
+                        <th class="px-4 py-3">Kondisi Jalan</th>
+                        <th class="px-4 py-3">Koordinat</th>
+                        <th class="px-4 py-3">Status</th>
+                        <th class="px-4 py-3 text-end">Aksi</th>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="7" class="p-8 text-center text-slate-400">Belum ada data destinasi wisata.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+                </thead>
+                <tbody>
+                    @forelse($destinations as $dest)
+                        <tr>
+                            <td class="px-4 py-3" style="white-space:nowrap;">
+                                <strong class="text-dark d-block" style="font-size:.85rem;">{{ $dest->name }}</strong>
+                                <span class="text-muted font-monospace" style="font-size:.72rem;">{{ $dest->slug }}</span>
+                            </td>
+                            <td class="px-4 py-3 text-secondary text-nowrap">{{ $dest->city }}, {{ $dest->province ?? '—' }}</td>
+                            <td class="px-4 py-3 text-nowrap">
+                                <span class="badge rounded-pill" style="background:#eff6ff;color:#1d4ed8;font-size:.72rem;">{{ $dest->terrain_type->label() }}</span>
+                            </td>
+                            <td class="px-4 py-3 text-nowrap">
+                                <span class="badge rounded-pill" style="background:#fffbeb;color:#b45309;font-size:.72rem;">{{ $dest->road_condition->label() }}</span>
+                            </td>
+                            <td class="px-4 py-3 font-monospace text-muted text-nowrap" style="font-size:.72rem;">
+                                @if($dest->latitude && $dest->longitude)
+                                    {{ number_format($dest->latitude, 4) }}, {{ number_format($dest->longitude, 4) }}
+                                @else
+                                    —
+                                @endif
+                            </td>
+                            <td class="px-4 py-3 text-nowrap">
+                                <span class="badge rounded-pill" style="{{ $dest->is_active ? 'background:#dcfce7;color:#15803d;' : 'background:#f1f5f9;color:#475569;' }}font-size:.72rem;">
+                                    {{ $dest->is_active ? 'Aktif' : 'Nonaktif' }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 text-end text-nowrap">
+                                <a href="{{ route('admin.destinations.edit', $dest) }}" class="btn btn-sm btn-outline-secondary" style="font-size:.72rem;border-radius:6px;">
+                                    Edit
+                                </a>
+                                <form action="{{ route('admin.destinations.destroy', $dest) }}" method="POST" class="d-inline ms-1" onsubmit="return confirm('Hapus destinasi ini?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" style="font-size:.72rem;border-radius:6px;">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="px-4 py-5 text-center text-muted">Belum ada data destinasi wisata.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
-    <div class="p-4 border-t border-slate-100">
-        {{ $destinations->links() }}
+        <div class="p-3 border-top">
+            {{ $destinations->links() }}
+        </div>
     </div>
 </div>
 @endsection

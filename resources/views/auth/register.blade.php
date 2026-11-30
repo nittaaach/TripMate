@@ -1,53 +1,193 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Akun – TripMate</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet"/>
+    <link href="{{ asset('landing/css/bootstrap.min.css') }}" rel="stylesheet"/>
+    <link rel="stylesheet" href="{{ asset('landing/css/all.min.css') }}"/>
+    <link rel="stylesheet" href="{{ asset('landing/css/style.css') }}"/>
+    <style>
+        :root { --primary: #E63946; }
+        body { font-family: 'Poppins', sans-serif; background: #f8fafc; min-height: 100vh; }
+        .auth-wrapper { min-height: 100vh; display: flex; align-items: stretch; }
 
-@section('title', 'Daftar Akun Baru — TripMate')
+        .auth-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #E63946 100%);
+            color: #fff;
+            display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+            padding: 3rem 3.5rem;
+            position: relative; overflow: hidden;
+        }
+        .auth-hero::before {
+            content: ''; position: absolute; top: -60px; right: -60px;
+            width: 320px; height: 320px; border-radius: 50%; background: rgba(230,57,70,.18);
+        }
+        .auth-hero .hero-brand {
+            font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 900; margin-bottom: .5rem;
+        }
+        .auth-hero .hero-brand span { color: var(--primary); }
+        .auth-hero .hero-tagline { font-size: 1rem; font-weight: 300; opacity: .8; margin-bottom: 2rem; }
+        .auth-hero .hero-features { list-style: none; padding: 0; margin: 0; }
+        .auth-hero .hero-features li {
+            display: flex; align-items: center; gap: .6rem;
+            margin-bottom: .9rem; font-size: .88rem; opacity: .88;
+        }
+        .auth-hero .hero-features li i { color: var(--primary); }
 
-@section('content')
-<div class="max-w-md mx-auto my-12 bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
-    <div class="text-center mb-6">
-        <h2 class="text-2xl font-bold text-slate-900">Buat Akun TripMate</h2>
-        <p class="text-sm text-slate-500 mt-1">Daftar untuk membuat rencana perjalanan & reservasi mobil</p>
-    </div>
+        .auth-form-panel {
+            background: #fff;
+            display: flex; flex-direction: column; justify-content: center;
+            padding: 2.5rem 3rem;
+        }
+        .form-logo {
+            display: flex; align-items: center; gap: .6rem;
+            margin-bottom: 1.75rem; text-decoration: none; color: inherit;
+        }
+        .form-logo .logo-icon {
+            width: 42px; height: 42px; background: var(--primary); border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.1rem;
+        }
+        .form-logo .logo-text { font-weight: 700; font-size: 1.1rem; color: #0f172a; }
+        .form-logo .logo-text span { color: var(--primary); }
 
-    <form action="{{ route('register.post') }}" method="POST" class="space-y-4">
-        @csrf
-        <div>
-            <label for="name" class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap</label>
-            <input type="text" name="name" id="name" value="{{ old('name') }}" required autofocus
-                class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm">
+        .auth-heading { font-size: 1.5rem; font-weight: 700; color: #0f172a; margin-bottom: .3rem; }
+        .auth-sub { font-size: .84rem; color: #64748b; margin-bottom: 1.5rem; }
+
+        .tm-input {
+            width: 100%; padding: .7rem 1rem;
+            border: 1.5px solid #e2e8f0; border-radius: 10px;
+            font-size: .88rem; font-family: inherit; outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .tm-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(230,57,70,.12); }
+        .tm-label { display: block; font-size: .8rem; font-weight: 600; color: #374151; margin-bottom: .4rem; }
+
+        .tm-btn-primary {
+            width: 100%; padding: .8rem;
+            background: var(--primary); color: #fff;
+            border: none; border-radius: 10px;
+            font-size: .95rem; font-weight: 600; font-family: inherit;
+            cursor: pointer; transition: background .2s, box-shadow .2s;
+        }
+        .tm-btn-primary:hover { background: #c92c39; box-shadow: 0 4px 16px rgba(230,57,70,.35); }
+
+        .err-msg {
+            background: #fff1f2; border-left: 3px solid var(--primary);
+            border-radius: 0 8px 8px 0; padding: .6rem .9rem;
+            font-size: .82rem; color: #9f1239; margin-bottom: 1rem;
+        }
+
+        @media (max-width: 767.98px) {
+            .auth-hero { display: none !important; }
+            .auth-form-panel { padding: 2rem 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="auth-wrapper">
+    <div class="row g-0 w-100">
+        <!-- Kiri: Hero -->
+        <div class="col-lg-5 auth-hero d-none d-lg-flex">
+            <div class="hero-brand">Trip<span>Mate</span></div>
+            <p class="hero-tagline">Bergabung dengan ribuan traveler cerdas Indonesia</p>
+            <ul class="hero-features">
+                <li><i class="fas fa-check-circle"></i> Daftar gratis, tanpa biaya berlangganan</li>
+                <li><i class="fas fa-check-circle"></i> Akses katalog ratusan armada terawat</li>
+                <li><i class="fas fa-check-circle"></i> Rekomendasi mobil berbasis destinasi wisata</li>
+                <li><i class="fas fa-check-circle"></i> Kelola rencana perjalanan dalam satu aplikasi</li>
+                <li><i class="fas fa-check-circle"></i> Proses booking cepat &amp; konfirmasi instan</li>
+            </ul>
+            <i class="fas fa-car-side" style="font-size:6rem;opacity:.08;position:absolute;bottom:2rem;right:2rem;"></i>
         </div>
 
-        <div>
-            <label for="email" class="block text-sm font-medium text-slate-700 mb-1">Alamat Email</label>
-            <input type="email" name="email" id="email" value="{{ old('email') }}" required
-                class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm">
+        <!-- Kanan: Form -->
+        <div class="col-12 col-lg-7 auth-form-panel">
+            <div class="mx-auto w-100" style="max-width: 460px;">
+                <a href="{{ route('home') }}" class="form-logo">
+                    <div class="logo-icon"><i class="fas fa-car-side"></i></div>
+                    <div class="logo-text">Trip<span>Mate</span></div>
+                </a>
+
+                <h1 class="auth-heading">Buat Akun Baru</h1>
+                <p class="auth-sub">Lengkapi data di bawah untuk mulai memesan kendaraan</p>
+
+                @if($errors->any())
+                    <div class="err-msg">
+                        @foreach($errors->all() as $error)
+                            <div>{{ $error }}</div>
+                        @endforeach
+                    </div>
+                @endif
+
+                <form action="{{ route('register.post') }}" method="POST">
+                    @csrf
+                    <div class="mb-3">
+                        <label class="tm-label" for="name">Nama Lengkap</label>
+                        <input type="text" id="name" name="name" class="tm-input"
+                               value="{{ old('name') }}" required autofocus
+                               placeholder="Nama lengkap Anda">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="tm-label" for="email">Alamat Email</label>
+                        <input type="email" id="email" name="email" class="tm-input"
+                               value="{{ old('email') }}" required
+                               placeholder="email@contoh.com">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="tm-label" for="phone">Nomor HP / WhatsApp</label>
+                        <input type="text" id="phone" name="phone" class="tm-input"
+                               value="{{ old('phone') }}"
+                               placeholder="Contoh: 08123456789">
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="tm-label" for="password">Password</label>
+                            <input type="password" id="password" name="password" class="tm-input"
+                                   required placeholder="Min. 8 karakter">
+                        </div>
+                        <div class="col-6">
+                            <label class="tm-label" for="password_confirmation">Konfirmasi Password</label>
+                            <input type="password" id="password_confirmation" name="password_confirmation"
+                                   class="tm-input" required placeholder="Ulangi password">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="d-flex align-items-start gap-2 cursor-pointer" style="font-size:.8rem;color:#64748b;">
+                            <input type="checkbox" name="agree_terms" required style="accent-color:var(--primary);margin-top:3px;flex-shrink:0;">
+                            <span>Saya menyetujui <a href="#" style="color:var(--primary);">Syarat &amp; Ketentuan</a>
+                            dan <a href="#" style="color:var(--primary);">Kebijakan Privasi</a> TripMate.</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="tm-btn-primary">
+                        <i class="fas fa-user-plus me-2"></i>Buat Akun Sekarang
+                    </button>
+                </form>
+
+                <p class="text-center mt-4" style="font-size:.84rem;color:#64748b;">
+                    Sudah punya akun?
+                    <a href="{{ route('login') }}" style="color:var(--primary);font-weight:600;text-decoration:none;">
+                        Masuk di sini
+                    </a>
+                </p>
+
+                <p class="text-center mt-2" style="font-size:.8rem;color:#94a3b8;">
+                    <a href="{{ route('home') }}" style="color:#94a3b8;text-decoration:none;">
+                        <i class="fas fa-arrow-left me-1"></i>Kembali ke Beranda
+                    </a>
+                </p>
+            </div>
         </div>
-
-        <div>
-            <label for="phone" class="block text-sm font-medium text-slate-700 mb-1">Nomor WhatsApp / HP</label>
-            <input type="text" name="phone" id="phone" value="{{ old('phone') }}" placeholder="Contoh: 08123456789"
-                class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm">
-        </div>
-
-        <div>
-            <label for="password" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
-            <input type="password" name="password" id="password" required
-                class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm">
-        </div>
-
-        <div>
-            <label for="password_confirmation" class="block text-sm font-medium text-slate-700 mb-1">Konfirmasi Password</label>
-            <input type="password" name="password_confirmation" id="password_confirmation" required
-                class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm">
-        </div>
-
-        <button type="submit" class="w-full bg-blue-600 text-white font-semibold py-2.5 rounded-lg hover:bg-blue-700 transition">
-            Daftar Sekarang
-        </button>
-    </form>
-
-    <div class="mt-6 text-center text-sm text-slate-500">
-        Sudah memiliki akun? <a href="{{ route('login') }}" class="text-blue-600 font-semibold hover:underline">Masuk di sini</a>
     </div>
 </div>
-@endsection
+
+<script src="{{ asset('landing/js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

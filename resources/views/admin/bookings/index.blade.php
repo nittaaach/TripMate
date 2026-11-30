@@ -5,91 +5,103 @@
 
 @section('content')
 <!-- Filter bar -->
-<div class="bg-white p-4 rounded-2xl border border-slate-200 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-    <form action="{{ route('admin.bookings.index') }}" method="GET" class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari Kode Booking / Nama Customer..."
-            class="px-3.5 py-2 border border-slate-300 rounded-xl text-xs w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500">
+<div class="card border-0 mb-4" style="border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+    <div class="card-body p-3">
+        <form action="{{ route('admin.bookings.index') }}" method="GET" class="d-flex flex-wrap align-items-center gap-2">
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari Kode Booking / Nama Customer..."
+                class="form-control form-control-sm" style="max-width:280px;border-radius:8px;">
 
-        <select name="status" class="px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="">Semua Status</option>
-            @foreach(\App\Enums\BookingStatus::cases() as $st)
-                <option value="{{ $st->value }}" {{ request('status') === $st->value ? 'selected' : '' }}>{{ $st->label() }}</option>
-            @endforeach
-        </select>
+            <select name="status" class="form-select form-select-sm" style="max-width:160px;border-radius:8px;">
+                <option value="">Semua Status</option>
+                @foreach(\App\Enums\BookingStatus::cases() as $st)
+                    <option value="{{ $st->value }}" {{ request('status') === $st->value ? 'selected' : '' }}>{{ $st->label() }}</option>
+                @endforeach
+            </select>
 
-        <button type="submit" class="px-4 py-2 bg-blue-600 text-white font-semibold text-xs rounded-xl hover:bg-blue-700 transition whitespace-nowrap">
-            Filter
-        </button>
-    </form>
+            <button type="submit" class="btn btn-sm text-white" style="background:var(--primary);border-radius:8px;">
+                Filter
+            </button>
+        </form>
+    </div>
 </div>
 
-<!-- Bookings Table with Horizontal Scroll Wrap -->
-<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-    <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs min-w-[700px]">
-            <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold tracking-wider whitespace-nowrap">
-                    <th class="p-4">Kode & Customer</th>
-                    <th class="p-4">Armada Mobil</th>
-                    <th class="p-4">Rentang Waktu Sewa</th>
-                    <th class="p-4">Total Biaya</th>
-                    <th class="p-4">Status Booking</th>
-                    <th class="p-4 text-right">Aksi</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-                @forelse($bookings as $b)
-                    <tr class="hover:bg-slate-50/50">
-                        <td class="p-4 whitespace-nowrap">
-                            <strong class="text-sm font-mono text-blue-600 block">{{ $b->booking_code }}</strong>
-                            <span class="text-slate-800 font-semibold">{{ $b->user->name }}</span>
-                            <span class="text-slate-400 block text-[11px]">{{ $b->user->phone ?? $b->user->email }}</span>
-                        </td>
-                        <td class="p-4 whitespace-nowrap">
-                            <strong class="text-slate-900 block">{{ $b->vehicle->brand }} {{ $b->vehicle->model }}</strong>
-                            <span class="text-slate-400 font-mono text-[11px]">{{ $b->vehicle->vehicle_code }}</span>
-                        </td>
-                        <td class="p-4 text-slate-600 whitespace-nowrap">
-                            <div>📅 {{ $b->pickup_datetime->format('d M Y, H:i') }}</div>
-                            <div>🏁 {{ $b->return_datetime->format('d M Y, H:i') }}</div>
-                            <span class="text-slate-400 text-[10px] block mt-0.5">Durasi: {{ $b->rental_days }} Hari</span>
-                        </td>
-                        <td class="p-4 whitespace-nowrap">
-                            <strong class="text-slate-900 text-sm block">Rp {{ number_format((float) $b->total_amount, 0, ',', '.') }}</strong>
-                            <span class="text-[10px] text-slate-400">Termasuk Deposit</span>
-                        </td>
-                        <td class="p-4 whitespace-nowrap">
-                            @php
-                                $badgeClasses = match($b->status->value) {
-                                    'pending' => 'bg-amber-100 text-amber-800',
-                                    'confirmed' => 'bg-blue-100 text-blue-800',
-                                    'ongoing' => 'bg-purple-100 text-purple-800',
-                                    'completed' => 'bg-emerald-100 text-emerald-800',
-                                    'cancelled' => 'bg-rose-100 text-rose-800',
-                                    default => 'bg-slate-100 text-slate-700'
-                                };
-                            @endphp
-                            <span class="px-2.5 py-1 rounded-full text-xs font-bold {{ $badgeClasses }}">
-                                {{ $b->status->label() }}
-                            </span>
-                        </td>
-                        <td class="p-4 text-right whitespace-nowrap">
-                            <a href="{{ route('admin.bookings.show', $b) }}" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition inline-block">
-                                Rincian & Status →
-                            </a>
-                        </td>
+<!-- Bookings Table -->
+<div class="card border-0" style="border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-sm mb-0" style="font-size:.75rem;min-width:700px;">
+                <thead style="background:#f8fafc;">
+                    <tr style="color:#64748b;font-weight:700;text-transform:uppercase;font-size:.68rem;white-space:nowrap;">
+                        <th class="px-4 py-3">Kode & Customer</th>
+                        <th class="px-4 py-3">Armada Mobil</th>
+                        <th class="px-4 py-3">Rentang Waktu Sewa</th>
+                        <th class="px-4 py-3">Total Biaya</th>
+                        <th class="px-4 py-3">Status Booking</th>
+                        <th class="px-4 py-3 text-end">Aksi</th>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="6" class="p-8 text-center text-slate-400">Belum ada data reservasi booking.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+                </thead>
+                <tbody>
+                    @forelse($bookings as $b)
+                        <tr>
+                            <td class="px-4 py-3" style="white-space:nowrap;">
+                                <strong class="d-block font-monospace" style="color:#2563eb;">{{ $b->booking_code }}</strong>
+                                <span class="fw-semibold" style="color:#0f172a;">{{ $b->user->name }}</span>
+                                <span class="d-block" style="color:#94a3b8;font-size:.68rem;">{{ $b->user->phone ?? $b->user->email }}</span>
+                            </td>
+                            <td class="px-4 py-3" style="white-space:nowrap;">
+                                <strong class="d-block" style="color:#0f172a;">{{ $b->vehicle->brand }} {{ $b->vehicle->model }}</strong>
+                                <span class="font-monospace" style="color:#94a3b8;font-size:.68rem;">{{ $b->vehicle->vehicle_code }}</span>
+                            </td>
+                            <td class="px-4 py-3" style="color:#475569;white-space:nowrap;">
+                                <div>📅 {{ $b->pickup_datetime->format('d M Y, H:i') }}</div>
+                                <div>🏁 {{ $b->return_datetime->format('d M Y, H:i') }}</div>
+                                <span style="color:#94a3b8;font-size:.68rem;">Durasi: {{ $b->rental_days }} Hari</span>
+                            </td>
+                            <td class="px-4 py-3" style="white-space:nowrap;">
+                                <strong class="d-block" style="color:#0f172a;">Rp {{ number_format((float) $b->total_amount, 0, ',', '.') }}</strong>
+                                <span style="font-size:.68rem;color:#94a3b8;">Termasuk Deposit</span>
+                            </td>
+                            <td class="px-4 py-3" style="white-space:nowrap;">
+                                @php
+                                    $badgeBg = match($b->status->value) {
+                                        'pending'   => '#fef3c7',
+                                        'confirmed' => '#dbeafe',
+                                        'ongoing'   => '#f3e8ff',
+                                        'completed' => '#dcfce7',
+                                        'cancelled' => '#fee2e2',
+                                        default     => '#f1f5f9',
+                                    };
+                                    $badgeColor = match($b->status->value) {
+                                        'pending'   => '#92400e',
+                                        'confirmed' => '#1d4ed8',
+                                        'ongoing'   => '#6b21a8',
+                                        'completed' => '#15803d',
+                                        'cancelled' => '#b91c1c',
+                                        default     => '#475569',
+                                    };
+                                @endphp
+                                <span class="badge rounded-pill" style="background:{{ $badgeBg }};color:{{ $badgeColor }};font-size:.7rem;">
+                                    {{ $b->status->label() }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 text-end" style="white-space:nowrap;">
+                                <a href="{{ route('admin.bookings.show', $b) }}" class="btn btn-sm btn-outline-secondary" style="border-radius:8px;font-size:.7rem;">
+                                    Rincian & Status →
+                                </a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-4 py-5 text-center" style="color:#94a3b8;">Belum ada data reservasi booking.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
-    <div class="p-4 border-t border-slate-100">
-        {{ $bookings->links() }}
+        <div class="p-3 border-top">
+            {{ $bookings->links() }}
+        </div>
     </div>
 </div>
 @endsection

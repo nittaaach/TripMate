@@ -1,151 +1,150 @@
-@extends('layouts.app')
-
-@section('title', $vehicle->brand . ' ' . $vehicle->model . ' — TripMate')
-
+@extends('layouts.customer')
+@section('title', $vehicle->brand . ' ' . $vehicle->model . ' – TripMate')
 @section('content')
-<div class="max-w-5xl mx-auto">
-    <div class="mb-6">
-        <a href="{{ route('customer.vehicles.index') }}" class="text-sm font-semibold text-blue-600 hover:underline">
-            ← Kembali ke Katalog Mobil
-        </a>
-    </div>
+<div class="mb-3">
+    <a href="{{ route('customer.vehicles.index') }}" class="text-decoration-none fw-semibold small" style="color:var(--primary)">← Kembali ke Katalog Mobil</a>
+</div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <!-- Main Vehicle Details (2 Columns) -->
-        <div class="lg:col-span-2 space-y-6">
-            <!-- Image Gallery -->
-            <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm p-4">
-                <div class="h-72 sm:h-96 bg-slate-100 rounded-2xl overflow-hidden relative flex items-center justify-center">
-                    @if($vehicle->primaryImage)
-                        <img src="{{ asset('storage/' . $vehicle->primaryImage->image_path) }}" alt="{{ $vehicle->brand }} {{ $vehicle->model }}" class="w-full h-full object-cover">
-                    @else
-                        <span class="text-6xl text-slate-300">🚗</span>
-                    @endif
-                </div>
+<div class="row g-4">
+    {{-- Left: Image + Specs + Reviews --}}
+    <div class="col-lg-8">
 
-                @if($vehicle->images->count() > 1)
-                    <div class="grid grid-cols-4 gap-3 mt-4">
-                        @foreach($vehicle->images as $img)
-                            <div class="h-20 bg-slate-100 rounded-xl overflow-hidden border border-slate-200">
-                                <img src="{{ asset('storage/' . $img->image_path) }}" class="w-full h-full object-cover">
-                            </div>
-                        @endforeach
-                    </div>
+        {{-- Image Gallery --}}
+        <div class="card border rounded-3 p-3 mb-4">
+            <div class="bg-light rounded-3 overflow-hidden d-flex align-items-center justify-content-center" style="height:300px;">
+                @if($vehicle->primaryImage)
+                    <img src="{{ asset('storage/' . $vehicle->primaryImage->image_path) }}" alt="{{ $vehicle->brand }} {{ $vehicle->model }}" class="w-100 h-100 object-fit-cover">
+                @else
+                    <span style="font-size:4rem;" class="text-secondary">🚗</span>
                 @endif
             </div>
-
-            <!-- Specs & Description -->
-            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-1">
-                    {{ $vehicle->brand }} {{ $vehicle->model }}
-                </h1>
-                <p class="text-sm text-slate-500 mb-6">Kode Unit: {{ $vehicle->vehicle_code }} • Tahun {{ $vehicle->year ?? 'Terbaru' }}</p>
-
-                <h3 class="text-base font-bold text-slate-900 mb-3">Spesifikasi Kendaraan</h3>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm mb-6">
-                    <div class="bg-slate-50 p-3 rounded-xl">
-                        <span class="text-xs text-slate-400 block">Kategori</span>
-                        <strong class="text-slate-800">{{ $vehicle->category->label() }}</strong>
-                    </div>
-                    <div class="bg-slate-50 p-3 rounded-xl">
-                        <span class="text-xs text-slate-400 block">Transmisi</span>
-                        <strong class="text-slate-800">{{ $vehicle->transmission->label() }}</strong>
-                    </div>
-                    <div class="bg-slate-50 p-3 rounded-xl">
-                        <span class="text-xs text-slate-400 block">Bahan Bakar</span>
-                        <strong class="text-slate-800">{{ $vehicle->fuel_type->label() }}</strong>
-                    </div>
-                    <div class="bg-slate-50 p-3 rounded-xl">
-                        <span class="text-xs text-slate-400 block">Kapasitas Kursi</span>
-                        <strong class="text-slate-800">{{ $vehicle->seats }} Orang (Termasuk Sopir)</strong>
-                    </div>
-                    <div class="bg-slate-50 p-3 rounded-xl">
-                        <span class="text-xs text-slate-400 block">Bagasi</span>
-                        <strong class="text-slate-800">{{ $vehicle->luggage_capacity_l ?? '—' }} Liter</strong>
-                    </div>
-                    <div class="bg-slate-50 p-3 rounded-xl">
-                        <span class="text-xs text-slate-400 block">Ground Clearance</span>
-                        <strong class="text-slate-800">{{ $vehicle->ground_clearance_mm ? $vehicle->ground_clearance_mm . ' mm' : '—' }}</strong>
-                    </div>
-                </div>
-
-                <h3 class="text-base font-bold text-slate-900 mb-2">Karakteristik & Kemampuan Medan</h3>
-                <div class="flex flex-wrap gap-2 mb-6">
-                    @foreach((array) $vehicle->suitable_terrain as $terrain)
-                        <span class="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full">
-                            Medan: {{ ucfirst($terrain) }}
-                        </span>
-                    @endforeach
-                    @foreach((array) $vehicle->suitable_road_conditions as $road)
-                        <span class="px-3 py-1 bg-amber-50 text-amber-800 text-xs font-semibold rounded-full">
-                            Jalan: {{ ucfirst($road) }}
-                        </span>
-                    @endforeach
-                </div>
-
-                @if($vehicle->description)
-                    <h3 class="text-base font-bold text-slate-900 mb-2">Deskripsi</h3>
-                    <p class="text-sm text-slate-600 leading-relaxed">{{ $vehicle->description }}</p>
-                @endif
-            </div>
-
-            <!-- Customer Reviews -->
-            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-bold text-slate-900">Ulasan Pengguna</h3>
-                    <span class="text-sm font-semibold text-amber-500">
-                        ★ {{ number_format($vehicle->average_rating, 1) }} ({{ $vehicle->reviews->count() }} ulasan)
-                    </span>
-                </div>
-
-                <div class="space-y-4">
-                    @forelse($vehicle->reviews as $rev)
-                        <div class="border-b border-slate-100 pb-4 last:border-0">
-                            <div class="flex items-center justify-between text-xs mb-1">
-                                <strong class="text-slate-800">{{ $rev->user->name ?? 'Customer' }}</strong>
-                                <span class="text-amber-500 font-bold">★ {{ $rev->rating }}/5</span>
+            @if($vehicle->images->count() > 1)
+                <div class="row g-2 mt-2">
+                    @foreach($vehicle->images as $img)
+                        <div class="col-3">
+                            <div class="bg-light rounded-2 overflow-hidden border" style="height:70px;">
+                                <img src="{{ asset('storage/' . $img->image_path) }}" class="w-100 h-100 object-fit-cover">
                             </div>
-                            <p class="text-xs text-slate-600">{{ $rev->comment ?? 'Penyewaan berjalan lancar dan memuaskan.' }}</p>
-                            <span class="text-[10px] text-slate-400 mt-1 block">{{ $rev->created_at->diffForHumans() }}</span>
                         </div>
-                    @empty
-                        <p class="text-xs text-slate-400">Belum ada ulasan untuk kendaraan ini.</p>
-                    @endforelse
+                    @endforeach
                 </div>
-            </div>
+            @endif
         </div>
 
-        <!-- Booking Sidebar Card (1 Column) -->
-        <div class="space-y-6">
-            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm sticky top-24">
-                <span class="text-xs text-slate-400 block mb-1">Tarif Sewa Harian</span>
-                <div class="text-3xl font-extrabold text-blue-600 mb-4 whitespace-nowrap">
-                    Rp {{ number_format((float) $vehicle->daily_rate, 0, ',', '.') }}
-                    <span class="text-xs font-normal text-slate-400">/ hari</span>
-                </div>
+        {{-- Specs & Description --}}
+        <div class="card border rounded-3 p-4 mb-4">
+            <h1 class="fs-3 fw-bold text-dark mb-1">{{ $vehicle->brand }} {{ $vehicle->model }}</h1>
+            <p class="small text-muted mb-4">Kode Unit: {{ $vehicle->vehicle_code }} • Tahun {{ $vehicle->year ?? 'Terbaru' }}</p>
 
-                <div class="bg-slate-50 p-4 rounded-xl text-xs space-y-2 mb-6">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-slate-500">Deposit Jaminan:</span>
-                        <strong class="text-slate-800 whitespace-nowrap shrink-0 text-right">Rp {{ number_format((float) $vehicle->deposit_amount, 0, ',', '.') }}</strong>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-slate-500">Sopir Tersedia:</span>
-                        <strong class="text-slate-800">{{ $vehicle->requires_driver ? 'Wajib Sopir' : 'Lepas Kunci / Sopir' }}</strong>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-slate-500">Status Unit:</span>
-                        <span class="px-2 py-0.5 rounded-full font-semibold {{ $vehicle->is_available ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800' }}">
-                            {{ $vehicle->is_available ? 'Tersedia' : 'Sedang Digunakan' }}
-                        </span>
+            <h6 class="fw-bold text-dark mb-3">Spesifikasi Kendaraan</h6>
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-4">
+                    <div class="bg-light rounded-3 p-3">
+                        <span class="d-block text-muted" style="font-size:0.7rem;">Kategori</span>
+                        <strong class="text-dark small">{{ $vehicle->category->label() }}</strong>
                     </div>
                 </div>
-
-                <a href="{{ route('customer.bookings.create', ['vehicle_id' => $vehicle->id]) }}"
-                    class="block w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-center shadow-md transition">
-                    Pesan Mobil Ini Sekarang
-                </a>
+                <div class="col-6 col-md-4">
+                    <div class="bg-light rounded-3 p-3">
+                        <span class="d-block text-muted" style="font-size:0.7rem;">Transmisi</span>
+                        <strong class="text-dark small">{{ $vehicle->transmission->label() }}</strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4">
+                    <div class="bg-light rounded-3 p-3">
+                        <span class="d-block text-muted" style="font-size:0.7rem;">Bahan Bakar</span>
+                        <strong class="text-dark small">{{ $vehicle->fuel_type->label() }}</strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4">
+                    <div class="bg-light rounded-3 p-3">
+                        <span class="d-block text-muted" style="font-size:0.7rem;">Kapasitas Kursi</span>
+                        <strong class="text-dark small">{{ $vehicle->seats }} Orang (Termasuk Sopir)</strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4">
+                    <div class="bg-light rounded-3 p-3">
+                        <span class="d-block text-muted" style="font-size:0.7rem;">Bagasi</span>
+                        <strong class="text-dark small">{{ $vehicle->luggage_capacity_l ?? '–' }} Liter</strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4">
+                    <div class="bg-light rounded-3 p-3">
+                        <span class="d-block text-muted" style="font-size:0.7rem;">Ground Clearance</span>
+                        <strong class="text-dark small">{{ $vehicle->ground_clearance_mm ? $vehicle->ground_clearance_mm . ' mm' : '–' }}</strong>
+                    </div>
+                </div>
             </div>
+
+            <h6 class="fw-bold text-dark mb-2">Karakteristik & Kemampuan Medan</h6>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                @foreach((array) $vehicle->suitable_terrain as $terrain)
+                    <span class="badge rounded-pill fw-semibold" style="background:#eff6ff;color:#1d4ed8;">Medan: {{ ucfirst($terrain) }}</span>
+                @endforeach
+                @foreach((array) $vehicle->suitable_road_conditions as $road)
+                    <span class="badge rounded-pill fw-semibold" style="background:#fffbeb;color:#92400e;">Jalan: {{ ucfirst($road) }}</span>
+                @endforeach
+            </div>
+
+            @if($vehicle->description)
+                <h6 class="fw-bold text-dark mb-2">Deskripsi</h6>
+                <p class="small text-secondary lh-lg">{{ $vehicle->description }}</p>
+            @endif
+        </div>
+
+        {{-- Reviews --}}
+        <div class="card border rounded-3 p-4 mb-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h6 class="fw-bold text-dark mb-0">Ulasan Pengguna</h6>
+                <span class="small fw-semibold text-warning">★ {{ number_format($vehicle->average_rating, 1) }} ({{ $vehicle->reviews->count() }} ulasan)</span>
+            </div>
+            @forelse($vehicle->reviews as $rev)
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong class="small text-dark">{{ $rev->user->name ?? 'Customer' }}</strong>
+                        <span class="small fw-bold text-warning">★ {{ $rev->rating }}/5</span>
+                    </div>
+                    <p class="small text-muted mb-1">{{ $rev->comment ?? 'Penyewaan berjalan lancar.' }}</p>
+                    <span class="text-muted" style="font-size:0.7rem;">{{ $rev->created_at->diffForHumans() }}</span>
+                </div>
+            @empty
+                <p class="small text-muted mb-0">Belum ada ulasan.</p>
+            @endforelse
+        </div>
+    </div>
+
+    {{-- Right: Booking Sidebar --}}
+    <div class="col-lg-4">
+        <div class="card border rounded-3 p-4 position-sticky" style="top: 90px;">
+            <span class="d-block small text-muted mb-1">Tarif Sewa Harian</span>
+            <div class="fs-2 fw-bold mb-3 text-nowrap" style="color:var(--primary)">
+                Rp {{ number_format((float) $vehicle->daily_rate, 0, ',', '.') }}
+                <span class="fs-6 fw-normal text-muted">/ hari</span>
+            </div>
+
+            <div class="bg-light rounded-3 p-3 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2 small">
+                    <span class="text-muted">Deposit Jaminan:</span>
+                    <strong class="text-dark text-nowrap">Rp {{ number_format((float) $vehicle->deposit_amount, 0, ',', '.') }}</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2 small">
+                    <span class="text-muted">Sopir:</span>
+                    <strong class="text-dark">{{ $vehicle->requires_driver ? 'Wajib Sopir' : 'Lepas Kunci / Sopir' }}</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center small">
+                    <span class="text-muted">Status Unit:</span>
+                    @if($vehicle->is_available)
+                        <span class="badge rounded-pill" style="background:#d1fae5;color:#065f46;">Tersedia</span>
+                    @else
+                        <span class="badge rounded-pill" style="background:#ffe4e6;color:#9f1239;">Sedang Digunakan</span>
+                    @endif
+                </div>
+            </div>
+
+            <a href="{{ route('customer.bookings.create', ['vehicle_id' => $vehicle->id]) }}"
+               class="btn w-100 fw-bold py-3" style="background:var(--primary);color:#fff;border-radius:12px;">
+                Pesan Mobil Ini Sekarang
+            </a>
         </div>
     </div>
 </div>

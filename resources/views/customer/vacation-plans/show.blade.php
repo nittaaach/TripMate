@@ -1,6 +1,6 @@
-@extends('layouts.app')
+@extends('layouts.customer')
 
-@section('title', 'Detail Rencana Liburan — TripMate')
+@section('title', 'Detail Rencana Liburan – TripMate')
 
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
@@ -13,90 +13,96 @@
 @endpush
 
 @section('content')
-<div class="max-w-4xl mx-auto space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <a href="{{ route('customer.vacation-plans.index') }}" class="text-sm font-semibold text-blue-600 hover:underline">
-            ← Kembali ke Daftar Rencana
-        </a>
-        <a href="{{ route('customer.vacation-plans.recommendations', $vacationPlan) }}" class="px-5 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-bold shadow hover:bg-blue-700 transition self-start sm:self-auto">
-            Lihat Rekomendasi Mobil ({{ $vacationPlan->recommendations->count() }}) →
-        </a>
-    </div>
-
-    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-100">
-            <div>
-                <span class="text-xs text-blue-600 font-semibold uppercase tracking-wider block">Destinasi Liburan</span>
-                <h1 class="text-2xl font-bold text-slate-900 mt-0.5">{{ $vacationPlan->destination->name }}</h1>
-                <span class="text-xs text-slate-500">📍 {{ $vacationPlan->destination->city }}, {{ $vacationPlan->destination->province }}</span>
-            </div>
-            <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700">
-                {{ $vacationPlan->status->label() }}
-            </span>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 py-6 border-b border-slate-100 text-xs">
-            <div>
-                <span class="text-slate-400 block mb-0.5">Mulai Sewa:</span>
-                <strong class="text-slate-800 text-sm">{{ $vacationPlan->start_date->format('d M Y') }}</strong>
-            </div>
-            <div>
-                <span class="text-slate-400 block mb-0.5">Selesai Sewa:</span>
-                <strong class="text-slate-800 text-sm">{{ $vacationPlan->end_date->format('d M Y') }}</strong>
-            </div>
-            <div>
-                <span class="text-slate-400 block mb-0.5">Jumlah Penumpang:</span>
-                <strong class="text-slate-800 text-sm">{{ $vacationPlan->passenger_count }} Orang</strong>
-            </div>
-            <div>
-                <span class="text-slate-400 block mb-0.5">Layanan Sopir:</span>
-                <strong class="text-slate-800 text-sm">{{ $vacationPlan->needs_driver ? 'Ya (+ Sopir)' : 'Lepas Kunci' }}</strong>
-            </div>
-        </div>
-
-        <div class="py-6 border-b border-slate-100 space-y-4 text-xs">
-            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-2">
-                <div>
-                    <strong class="text-slate-800 block mb-0.5">Titik Penjemputan / Awal:</strong>
-                    <p class="text-slate-600 leading-relaxed">{{ $vacationPlan->origin_address }}</p>
-                </div>
-                @if($vacationPlan->estimated_distance_km)
-                    <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between">
-                        <span class="text-slate-500">Estimasi Jarak Rute Menuju Destinasi:</span>
-                        <strong class="text-slate-900 font-bold whitespace-nowrap">
-                            ~{{ number_format((float) $vacationPlan->estimated_distance_km, 1) }} km ({{ $vacationPlan->distance_source ?? 'Routing Engine' }})
-                        </strong>
-                    </div>
-                @endif
-                @if($vacationPlan->special_requirements)
-                    <div class="pt-2 border-t border-slate-200/60">
-                        <strong class="text-slate-800 block mb-0.5">Kebutuhan Khusus:</strong>
-                        <p class="text-slate-600">{{ $vacationPlan->special_requirements }}</p>
-                    </div>
-                @endif
-            </div>
-
-            <!-- Route Map Section -->
-            @php
-                $hasOriginCoords = !is_null($vacationPlan->origin_latitude) && !is_null($vacationPlan->origin_longitude);
-                $hasDestCoords = !is_null($vacationPlan->destination->latitude) && !is_null($vacationPlan->destination->longitude);
-            @endphp
-
-            @if($hasOriginCoords || $hasDestCoords)
-                <div class="pt-2">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-slate-700">Visualisasi Rute Perjalanan:</span>
-                        <span class="text-[11px] text-slate-400">Hijau: Penjemputan • Biru: Destinasi Wisata</span>
-                    </div>
-                    <div id="plan-route-map" class="h-64 sm:h-80 w-full rounded-2xl border border-slate-300 shadow-inner"></div>
-                </div>
-            @endif
-        </div>
-
-        <div class="pt-6 flex justify-end">
-            <a href="{{ route('customer.vacation-plans.recommendations', $vacationPlan) }}" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs shadow transition">
-                Lihat Armada Rekomendasi Terbaik →
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-10">
+        <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3 mb-4">
+            <a href="{{ route('customer.vacation-plans.index') }}" class="text-decoration-none fw-semibold" style="color:var(--primary);font-size:.875rem;">
+                <i class="fas fa-arrow-left me-1"></i>Kembali ke Daftar Rencana
             </a>
+            <a href="{{ route('customer.vacation-plans.recommendations', $vacationPlan) }}" class="btn btn-sm fw-bold text-white shadow-sm"
+               style="background:var(--primary);border-radius:10px;padding:.5rem 1.25rem;">
+                <i class="fas fa-magic me-1"></i>Lihat Rekomendasi Mobil ({{ $vacationPlan->recommendations->count() }}) <i class="fas fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="card border-0 shadow-sm p-4 p-md-5" style="border-radius:20px;">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-4 border-bottom">
+                <div>
+                    <span class="badge rounded-pill mb-1 px-3 py-1" style="background:#fee2e2;color:var(--primary);font-size:.75rem;font-weight:700;">
+                        DESTINASI LIBURAN
+                    </span>
+                    <h2 class="fw-bold text-dark mb-1" style="font-size:1.75rem;">{{ $vacationPlan->destination->name }}</h2>
+                    <span class="text-muted" style="font-size:.82rem;">
+                        <i class="fas fa-map-marker-alt me-1 text-danger"></i>{{ $vacationPlan->destination->city }}, {{ $vacationPlan->destination->province }}
+                    </span>
+                </div>
+                <span class="badge rounded-pill px-3 py-2" style="background:#eff6ff;color:#1d4ed8;font-size:.8rem;font-weight:700;">
+                    {{ $vacationPlan->status->label() }}
+                </span>
+            </div>
+
+            <div class="row g-3 py-4 border-bottom text-secondary" style="font-size:.8rem;">
+                <div class="col-6 col-sm-3">
+                    <span class="text-muted d-block mb-1">Mulai Sewa:</span>
+                    <strong class="text-dark" style="font-size:.9rem;">{{ $vacationPlan->start_date->format('d M Y') }}</strong>
+                </div>
+                <div class="col-6 col-sm-3">
+                    <span class="text-muted d-block mb-1">Selesai Sewa:</span>
+                    <strong class="text-dark" style="font-size:.9rem;">{{ $vacationPlan->end_date->format('d M Y') }}</strong>
+                </div>
+                <div class="col-6 col-sm-3">
+                    <span class="text-muted d-block mb-1">Penumpang:</span>
+                    <strong class="text-dark" style="font-size:.9rem;">{{ $vacationPlan->passenger_count }} Orang</strong>
+                </div>
+                <div class="col-6 col-sm-3">
+                    <span class="text-muted d-block mb-1">Layanan Sopir:</span>
+                    <strong class="text-dark" style="font-size:.9rem;">{{ $vacationPlan->needs_driver ? 'Ya (+ Sopir)' : 'Lepas Kunci' }}</strong>
+                </div>
+            </div>
+
+            <div class="py-4 border-bottom">
+                <div class="p-3 rounded-3" style="background:#f8fafc;border:1px solid #e2e8f0;font-size:.82rem;">
+                    <div class="mb-2">
+                        <strong class="text-dark d-block mb-1"><i class="fas fa-location-arrow me-1 text-primary"></i>Titik Penjemputan / Awal:</strong>
+                        <p class="text-muted mb-0">{{ $vacationPlan->origin_address }}</p>
+                    </div>
+                    @if($vacationPlan->estimated_distance_km)
+                        <div class="pt-2 border-top d-flex align-items-center justify-content-between">
+                            <span class="text-muted">Estimasi Jarak Rute:</span>
+                            <strong class="text-dark text-nowrap">~{{ number_format((float) $vacationPlan->estimated_distance_km, 1) }} km</strong>
+                        </div>
+                    @endif
+                    @if($vacationPlan->special_requirements)
+                        <div class="pt-2 border-top">
+                            <strong class="text-dark d-block mb-1">Kebutuhan Khusus:</strong>
+                            <p class="text-muted mb-0">{{ $vacationPlan->special_requirements }}</p>
+                        </div>
+                    @endif
+                </div>
+
+                <!-- Route Map Section -->
+                @php
+                    $hasOriginCoords = !is_null($vacationPlan->origin_latitude) && !is_null($vacationPlan->origin_longitude);
+                    $hasDestCoords = !is_null($vacationPlan->destination->latitude) && !is_null($vacationPlan->destination->longitude);
+                @endphp
+
+                @if($hasOriginCoords || $hasDestCoords)
+                    <div class="mt-4">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="fw-bold text-dark" style="font-size:.85rem;">Visualisasi Rute Perjalanan:</span>
+                            <span class="text-muted" style="font-size:.75rem;">Hijau: Penjemputan &bull; Biru: Destinasi</span>
+                        </div>
+                        <div id="plan-route-map" class="w-100 rounded-3 border" style="height:280px;border-color:#e2e8f0!important;"></div>
+                    </div>
+                @endif
+            </div>
+
+            <div class="pt-4 d-flex justify-content-end">
+                <a href="{{ route('customer.vacation-plans.recommendations', $vacationPlan) }}" class="btn btn-lg fw-bold text-white shadow-sm px-4 py-2"
+                   style="background:var(--primary);border-radius:12px;font-size:.95rem;">
+                    <i class="fas fa-car me-2"></i>Lihat Armada Rekomendasi Terbaik <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
         </div>
     </div>
 </div>
@@ -135,9 +141,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (originLat && originLng && destLat && destLng) {
-        // Draw dashed line between origin and destination
         L.polyline([[originLat, originLng], [destLat, destLng]], {
-            color: '#2563eb',
+            color: '#E63946',
             weight: 3,
             dashArray: '6, 8',
             opacity: 0.8

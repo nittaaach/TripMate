@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.customer')
 
 @section('title', $destination->name . ' — TripMate')
 
@@ -13,67 +13,74 @@
 @endpush
 
 @section('content')
-<div class="max-w-4xl mx-auto">
-    <div class="mb-6">
-        <a href="{{ route('customer.destinations.index') }}" class="text-sm font-semibold text-blue-600 hover:underline">
-            ← Kembali ke Katalog Destinasi
-        </a>
-    </div>
-
-    <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm p-6 sm:p-10">
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-6 mb-6">
-            <div>
-                <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">📍 {{ $destination->city }}, {{ $destination->province }}</span>
-                <h1 class="text-3xl font-extrabold text-slate-900 mt-1">{{ $destination->name }}</h1>
-            </div>
-            <div class="flex flex-wrap gap-2">
-                <span class="px-3 py-1 bg-blue-50 text-blue-700 font-semibold text-sm rounded-full whitespace-nowrap">
-                    Medan: {{ $destination->terrain_type->label() }}
-                </span>
-                <span class="px-3 py-1 bg-amber-50 text-amber-800 font-semibold text-sm rounded-full whitespace-nowrap">
-                    Jalan: {{ $destination->road_condition->label() }}
-                </span>
-            </div>
-        </div>
-
-        <div class="prose max-w-none text-slate-700 text-sm leading-relaxed mb-6">
-            <h3 class="text-base font-bold text-slate-900 mb-2">Tentang Destinasi</h3>
-            <p>{{ $destination->description ?? 'Tidak ada deskripsi detail.' }}</p>
-
-            @if($destination->address)
-                <h3 class="text-base font-bold text-slate-900 mt-6 mb-2">Alamat Lengkap</h3>
-                <p>{{ $destination->address }}</p>
-            @endif
-
-            @if($destination->accessibility_notes)
-                <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mt-6">
-                    <h4 class="text-sm font-bold text-amber-900 mb-1">⚠️ Catatan Aksesibilitas Jalan</h4>
-                    <p class="text-xs text-amber-800">{{ $destination->accessibility_notes }}</p>
-                </div>
-            @endif
-        </div>
-
-        <!-- Destination Map Section -->
-        @if(!is_null($destination->latitude) && !is_null($destination->longitude))
-            <div class="mb-8">
-                <div class="flex items-center justify-between mb-2">
-                    <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Lokasi Peta Destinasi:</h3>
-                    <a href="https://www.google.com/maps?q={{ $destination->latitude }},{{ $destination->longitude }}" target="_blank" class="text-xs text-blue-600 font-semibold hover:underline flex items-center gap-1">
-                        Buka Petunjuk Arah Google Maps ↗
-                    </a>
-                </div>
-                <div id="destination-map" class="h-64 sm:h-72 w-full rounded-2xl border border-slate-300 shadow-inner"></div>
-            </div>
-        @endif
-
-        <div class="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="text-xs text-slate-500 whitespace-nowrap">
-                Koordinat: {{ $destination->latitude ?? '—' }}, {{ $destination->longitude ?? '—' }}
-            </div>
-            <a href="{{ route('customer.vacation-plans.create', ['destination_id' => $destination->id]) }}"
-                class="w-full sm:w-auto px-8 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition text-center whitespace-nowrap">
-                ✨ Buat Rencana Liburan ke Sini
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-10">
+        <div class="mb-4">
+            <a href="{{ route('customer.destinations.index') }}" class="text-decoration-none fw-semibold" style="color:var(--primary);font-size:.875rem;">
+                <i class="fas fa-arrow-left me-1"></i>Kembali ke Katalog Destinasi
             </a>
+        </div>
+
+        <div class="card border-0 shadow-sm p-4 p-md-5" style="border-radius:20px;">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 border-bottom pb-4 mb-4">
+                <div>
+                    <span class="badge rounded-pill mb-2 px-3 py-2" style="background:#fff1f2;color:var(--primary);font-weight:600;font-size:.75rem;">
+                        <i class="fas fa-map-marker-alt me-1"></i>{{ $destination->city }}, {{ $destination->province }}
+                    </span>
+                    <h1 class="fw-bold mb-0 text-dark" style="font-size:2rem;">{{ $destination->name }}</h1>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge rounded-pill px-3 py-2" style="background:#eff6ff;color:#1d4ed8;font-size:.8rem;font-weight:600;">
+                        Medan: {{ $destination->terrain_type->label() }}
+                    </span>
+                    <span class="badge rounded-pill px-3 py-2" style="background:#fffbeb;color:#b45309;font-size:.8rem;font-weight:600;">
+                        Jalan: {{ $destination->road_condition->label() }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="text-secondary mb-4" style="font-size:.9rem;line-height:1.7;">
+                <h5 class="fw-bold text-dark mb-2">Tentang Destinasi</h5>
+                <p>{{ $destination->description ?? 'Tidak ada deskripsi detail.' }}</p>
+
+                @if($destination->address)
+                    <h6 class="fw-bold text-dark mt-4 mb-1"><i class="fas fa-location-dot me-1 text-danger"></i>Alamat Lengkap</h6>
+                    <p class="text-muted">{{ $destination->address }}</p>
+                @endif
+
+                @if($destination->accessibility_notes)
+                    <div class="p-3 rounded-3 mt-3" style="background:#fef3c7;border-left:4px solid #f59e0b;">
+                        <h6 class="fw-bold text-dark mb-1" style="font-size:.85rem;"><i class="fas fa-exclamation-triangle text-warning me-1"></i>Catatan Aksesibilitas Jalan</h6>
+                        <p class="mb-0 text-dark" style="font-size:.8rem;">{{ $destination->accessibility_notes }}</p>
+                    </div>
+                @endif
+            </div>
+
+            <!-- Destination Map Section -->
+            @if(!is_null($destination->latitude) && !is_null($destination->longitude))
+                <div class="mb-4">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="fw-bold text-uppercase text-muted" style="font-size:.75rem;letter-spacing:.05em;">
+                            <i class="fas fa-map me-1 text-primary"></i>Lokasi Peta Destinasi:
+                        </span>
+                        <a href="https://www.google.com/maps?q={{ $destination->latitude }},{{ $destination->longitude }}" target="_blank" class="fw-semibold text-decoration-none" style="font-size:.8rem;color:var(--primary);">
+                            Buka Petunjuk Arah Google Maps <i class="fas fa-external-link-alt ms-1"></i>
+                        </a>
+                    </div>
+                    <div id="destination-map" class="w-100 rounded-3 border" style="height:320px;border-color:#e2e8f0!important;"></div>
+                </div>
+            @endif
+
+            <div class="pt-4 border-top d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3">
+                <div class="text-muted" style="font-size:.8rem;">
+                    <i class="fas fa-crosshairs me-1"></i>Koordinat: {{ $destination->latitude ?? '—' }}, {{ $destination->longitude ?? '—' }}
+                </div>
+                <a href="{{ route('customer.vacation-plans.create', ['destination_id' => $destination->id]) }}"
+                    class="btn btn-lg fw-bold px-4 py-2 text-white shadow-sm"
+                    style="background:var(--primary);border-radius:12px;font-size:.95rem;">
+                    <i class="fas fa-magic me-2"></i>Buat Rencana Liburan ke Sini
+                </a>
+            </div>
         </div>
     </div>
 </div>
@@ -95,7 +102,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }).addTo(map);
 
     L.marker([lat, lng]).addTo(map)
-        .bindPopup('<strong>🏖️ {{ addslashes($destination->name) }}</strong><br>{{ addslashes($destination->city) }}, {{ addslashes($destination->province) }}')
+        .bindPopup('<strong>📍 {{ addslashes($destination->name) }}</strong><br>{{ addslashes($destination->city) }}, {{ addslashes($destination->province) }}')
         .openPopup();
 });
 </script>

@@ -1,93 +1,95 @@
-@extends('layouts.app')
+@extends('layouts.customer')
 
-@section('title', 'Pembayaran Booking ' . $booking->booking_code . ' — TripMate')
+@section('title', 'Pembayaran Booking ' . $booking->booking_code . ' – TripMate')
 
 @section('content')
-<div class="max-w-2xl mx-auto space-y-6">
-    <div class="mb-4">
-        <a href="{{ route('customer.bookings.show', $booking) }}" class="text-sm font-semibold text-blue-600 hover:underline">
-            ← Kembali ke Detail Booking
-        </a>
-    </div>
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="mb-4">
+            <a href="{{ route('customer.bookings.show', $booking) }}" class="text-decoration-none fw-semibold" style="color:var(--primary);font-size:.875rem;">
+                <i class="fas fa-arrow-left me-1"></i>Kembali ke Detail Booking
+            </a>
+        </div>
 
-    <!-- Instruction Card -->
-    <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm">
-        <div class="text-center pb-6 border-b border-slate-100">
-            <span class="text-xs uppercase font-bold text-blue-600 tracking-wider">Instruksi Pembayaran Manual</span>
-            <h1 class="text-2xl font-black text-slate-900 mt-1">Transfer Bank</h1>
-            <p class="text-xs text-slate-500 mt-1">Silakan transfer nominal berikut tepat hingga rupiah terakhir</p>
-
-            <div class="mt-4 p-4 bg-blue-50 border border-blue-100 rounded-2xl">
-                <span class="text-xs text-blue-700 block mb-0.5">Total yang Harus Ditransfer</span>
-                <span class="text-3xl font-black text-blue-700 whitespace-nowrap inline-block">
-                    Rp {{ number_format((float) $booking->total_amount, 0, ',', '.') }}
+        <div class="card border-0 shadow-sm p-4 p-md-5" style="border-radius:20px;">
+            <div class="text-center pb-4 border-bottom">
+                <span class="badge rounded-pill mb-2 px-3 py-1" style="background:#fee2e2;color:var(--primary);font-size:.75rem;font-weight:700;">
+                    INSTRUKSI PEMBAYARAN MANUAL
                 </span>
-                <span class="text-[11px] text-blue-500 block mt-1">Nomor Booking: <strong>{{ $booking->booking_code }}</strong></span>
-            </div>
-        </div>
+                <h2 class="fw-bold text-dark mt-1 mb-1" style="font-size:1.75rem;">Transfer Bank</h2>
+                <p class="text-muted mb-3" style="font-size:.82rem;">Silakan transfer nominal berikut tepat hingga rupiah terakhir</p>
 
-        <!-- Bank Accounts -->
-        <div class="py-6 border-b border-slate-100 space-y-3">
-            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Pilihan Rekening Resmi TripMate:</h3>
-
-            <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
-                <div>
-                    <strong class="text-sm text-slate-900 block">Bank Central Asia (BCA)</strong>
-                    <span class="text-xs text-slate-500">a.n. PT TripMate Rental Nusantara</span>
-                </div>
-                <div class="text-right">
-                    <span class="font-mono text-sm font-bold text-slate-800">8012 3456 78</span>
+                <div class="p-3 rounded-3" style="background:#fef2f2;border:1px solid #fecaca;">
+                    <span class="text-muted d-block mb-1" style="font-size:.75rem;">Total yang Harus Ditransfer</span>
+                    <span class="fw-bold text-nowrap d-inline-block" style="font-size:2rem;color:var(--primary);letter-spacing:-.5px;">
+                        Rp {{ number_format((float) $booking->total_amount, 0, ',', '.') }}
+                    </span>
+                    <span class="text-muted d-block mt-1" style="font-size:.75rem;">
+                        Nomor Booking: <strong class="font-monospace text-dark">{{ $booking->booking_code }}</strong>
+                    </span>
                 </div>
             </div>
 
-            <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
-                <div>
-                    <strong class="text-sm text-slate-900 block">Bank Mandiri</strong>
-                    <span class="text-xs text-slate-500">a.n. PT TripMate Rental Nusantara</span>
-                </div>
-                <div class="text-right">
-                    <span class="font-mono text-sm font-bold text-slate-800">137 00 9876 5432</span>
-                </div>
-            </div>
-        </div>
+            <!-- Pilihan Rekening Resmi -->
+            <div class="py-4 border-bottom">
+                <h6 class="fw-bold text-dark mb-3" style="font-size:.85rem;">Pilihan Rekening Resmi TripMate:</h6>
 
-        <!-- Upload Form -->
-        <div class="pt-6">
-            <h3 class="text-sm font-bold text-slate-900 mb-2">Unggah Bukti Transfer</h3>
-            <p class="text-xs text-slate-500 mb-4">Pastikan nominal, tanggal, dan nama pengirim terlihat jelas pada foto bukti transfer.</p>
-
-            @if($booking->latestPayment?->proof_path)
-                <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-xs text-emerald-800 mb-6 flex items-center justify-between">
+                <div class="p-3 rounded-3 mb-2 d-flex align-items-center justify-content-between" style="background:#f8fafc;border:1px solid #e2e8f0;">
                     <div>
-                        <strong class="block mb-0.5">Bukti transfer sudah diunggah sebelumnya</strong>
-                        <span>Status: <strong>{{ $booking->latestPayment->status->label() }}</strong></span>
+                        <strong class="text-dark d-block" style="font-size:.85rem;">Bank Central Asia (BCA)</strong>
+                        <span class="text-muted" style="font-size:.75rem;">a.n. PT TripMate Rental Nusantara</span>
                     </div>
-                    <a href="{{ asset('storage/' . $booking->latestPayment->proof_path) }}" target="_blank" class="px-3 py-1 bg-white border border-emerald-300 rounded text-xs font-semibold hover:bg-emerald-100">
-                        Lihat Bukti
-                    </a>
-                </div>
-            @endif
-
-            <form action="{{ route('customer.bookings.payment.store', $booking) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
-                @csrf
-                <div>
-                    <label for="proof_file" class="block text-xs font-bold text-slate-700 mb-1">
-                        Pilih Foto Bukti Transfer (JPG, PNG, WEBP, Maks 3MB) <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="file" name="proof_file" id="proof_file" required accept="image/*"
-                        class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer border border-slate-300 rounded-xl p-1">
+                    <span class="font-monospace fw-bold text-dark" style="font-size:.9rem;">8012 3456 78</span>
                 </div>
 
-                <div>
-                    <label for="notes" class="block text-xs font-bold text-slate-700 mb-1">Catatan Pengirim (Opsional)</label>
-                    <input type="text" name="notes" id="notes" placeholder="Contoh: Transfer dari rekening BCA a.n. Budi"
-                        class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <div class="p-3 rounded-3 d-flex align-items-center justify-content-between" style="background:#f8fafc;border:1px solid #e2e8f0;">
+                    <div>
+                        <strong class="text-dark d-block" style="font-size:.85rem;">Bank Mandiri</strong>
+                        <span class="text-muted" style="font-size:.75rem;">a.n. PT TripMate Rental Nusantara</span>
+                    </div>
+                    <span class="font-monospace fw-bold text-dark" style="font-size:.9rem;">137 00 9876 5432</span>
                 </div>
+            </div>
 
-                <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm shadow-md transition">
-                    Kirim Bukti Pembayaran
-                </button>
-            </form>
+            <!-- Upload Bukti -->
+            <div class="pt-4">
+                <h6 class="fw-bold text-dark mb-1" style="font-size:.9rem;">Unggah Bukti Transfer</h6>
+                <p class="text-muted mb-3" style="font-size:.78rem;">Pastikan nominal, tanggal, dan nama pengirim terlihat jelas pada foto bukti transfer.</p>
+
+                @if($booking->latestPayment?->proof_path)
+                    <div class="p-3 rounded-3 mb-3 d-flex align-items-center justify-content-between" style="background:#dcfce7;border:1px solid #86efac;font-size:.8rem;color:#14532d;">
+                        <div>
+                            <strong class="d-block mb-0.5">Bukti transfer sudah diunggah</strong>
+                            <span>Status: <strong>{{ $booking->latestPayment->status->label() }}</strong></span>
+                        </div>
+                        <a href="{{ asset('storage/' . $booking->latestPayment->proof_path) }}" target="_blank" class="btn btn-sm btn-light fw-semibold" style="font-size:.75rem;">
+                            Lihat Bukti
+                        </a>
+                    </div>
+                @endif
+
+                <form action="{{ route('customer.bookings.payment.store', $booking) }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    <div class="mb-3">
+                        <label for="proof_file" class="form-label fw-semibold" style="font-size:.8rem;">
+                            Pilih Foto Bukti Transfer (JPG, PNG, WEBP, Maks 3MB) <span class="text-danger">*</span>
+                        </label>
+                        <input type="file" name="proof_file" id="proof_file" required accept="image/*"
+                            class="form-control form-control-sm" style="border-radius:8px;">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="notes" class="form-label fw-semibold" style="font-size:.8rem;">Catatan Pengirim (Opsional)</label>
+                        <input type="text" name="notes" id="notes" placeholder="Contoh: Transfer dari rekening BCA a.n. Budi"
+                            class="form-control form-control-sm" style="border-radius:8px;">
+                    </div>
+
+                    <button type="submit" class="btn btn-lg fw-bold text-white w-100 shadow-sm"
+                            style="background:var(--primary);border-radius:12px;font-size:.95rem;">
+                        <i class="fas fa-paper-plane me-1"></i>Kirim Bukti Pembayaran
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
 </div>

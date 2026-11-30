@@ -1,75 +1,83 @@
-@extends('layouts.app')
+@extends('layouts.customer')
 
-@section('title', 'Riwayat Pesanan Saya — TripMate')
+@section('title', 'Riwayat Pesanan Saya – TripMate')
 
 @section('content')
-<div class="mb-8 flex items-center justify-between">
+<div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3 mb-4">
     <div>
-        <h1 class="text-3xl font-extrabold text-slate-900">Riwayat Pesanan Saya</h1>
-        <p class="text-sm text-slate-500 mt-1">Daftar seluruh reservasi kendaraan Anda di TripMate</p>
+        <h1 class="fw-bold mb-1" style="font-size:1.85rem;">Riwayat Pesanan Saya</h1>
+        <p class="text-muted mb-0" style="font-size:.875rem;">Daftar seluruh reservasi kendaraan Anda di TripMate</p>
     </div>
-    <a href="{{ route('customer.vehicles.index') }}" class="px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-xl text-sm hover:bg-blue-700 transition">
-        + Pesan Mobil Baru
+    <a href="{{ route('customer.vehicles.index') }}" class="btn btn-sm fw-bold text-white shadow-sm"
+       style="background:var(--primary);border-radius:10px;padding:.5rem 1.25rem;">
+        <i class="fas fa-plus me-1"></i>Pesan Mobil Baru
     </a>
 </div>
 
-<div class="space-y-4">
+<div class="d-flex flex-column gap-3">
     @forelse($bookings as $b)
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="space-y-2">
-                <div class="flex items-center space-x-3">
-                    <span class="font-mono font-bold text-sm text-blue-600">{{ $b->booking_code }}</span>
-                    @php
-                        $badgeClasses = match($b->status->value) {
-                            'pending' => 'bg-amber-100 text-amber-800',
-                            'confirmed' => 'bg-blue-100 text-blue-800',
-                            'ongoing' => 'bg-purple-100 text-purple-800',
-                            'completed' => 'bg-emerald-100 text-emerald-800',
-                            'cancelled' => 'bg-rose-100 text-rose-800',
-                            default => 'bg-slate-100 text-slate-700'
-                        };
-                    @endphp
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $badgeClasses }}">
-                        {{ $b->status->label() }}
-                    </span>
+        <div class="card border-0 shadow-sm p-4" style="border-radius:16px;">
+            <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="font-monospace fw-bold" style="color:var(--primary);font-size:.9rem;">{{ $b->booking_code }}</span>
+                        @php
+                            $badgeStyle = match($b->status->value) {
+                                'pending' => 'background:#fef3c7;color:#92400e;',
+                                'confirmed' => 'background:#dbeafe;color:#1e40af;',
+                                'ongoing' => 'background:#f3e8ff;color:#6b21a8;',
+                                'completed' => 'background:#dcfce7;color:#15803d;',
+                                'cancelled' => 'background:#fee2e2;color:#991b1b;',
+                                default => 'background:#f1f5f9;color:#475569;'
+                            };
+                        @endphp
+                        <span class="badge rounded-pill" style="{{ $badgeStyle }}font-size:.72rem;font-weight:600;">
+                            {{ $b->status->label() }}
+                        </span>
+                    </div>
+
+                    <h4 class="fw-bold text-dark mb-2" style="font-size:1.15rem;">
+                        {{ $b->vehicle->brand }} {{ $b->vehicle->model }}
+                    </h4>
+
+                    <div class="d-flex flex-wrap gap-3 text-secondary" style="font-size:.8rem;">
+                        <span><i class="fas fa-calendar-alt me-1 text-primary"></i>{{ $b->pickup_datetime->format('d M Y H:i') }} s/d {{ $b->return_datetime->format('d M Y H:i') }}</span>
+                        <span><i class="fas fa-clock me-1 text-primary"></i>{{ $b->rental_days }} Hari</span>
+                        <span class="text-nowrap"><i class="fas fa-receipt me-1 text-primary"></i>Total: <strong class="text-dark text-nowrap">Rp {{ number_format((float) $b->total_amount, 0, ',', '.') }}</strong></span>
+                    </div>
                 </div>
 
-                <h3 class="text-lg font-bold text-slate-900">
-                    {{ $b->vehicle->brand }} {{ $b->vehicle->model }}
-                </h3>
-
-                <div class="flex flex-wrap gap-4 text-xs text-slate-500">
-                    <span>📅 {{ $b->pickup_datetime->format('d M Y H:i') }} s/d {{ $b->return_datetime->format('d M Y H:i') }}</span>
-                    <span>⏱️ {{ $b->rental_days }} Hari</span>
-                    <span class="whitespace-nowrap">💰 Total: <strong class="text-slate-800 font-bold whitespace-nowrap">Rp {{ number_format((float) $b->total_amount, 0, ',', '.') }}</strong></span>
-                </div>
-            </div>
-
-            <div class="flex items-center space-x-2 pt-4 sm:pt-0 border-t sm:border-0 border-slate-100">
-                <a href="{{ route('customer.bookings.show', $b) }}" class="px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-lg text-xs font-semibold transition">
-                    Lihat Rincian
-                </a>
-
-                @if($b->status->value === 'pending')
-                    <a href="{{ route('customer.bookings.payment', $b) }}" class="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg text-xs font-semibold shadow transition">
-                        Bayar Sekarang
+                <div class="d-flex align-items-center gap-2 pt-3 pt-md-0 border-top border-md-0 w-100 w-md-auto justify-content-end">
+                    <a href="{{ route('customer.bookings.show', $b) }}" class="btn btn-sm btn-outline-secondary fw-semibold"
+                       style="border-radius:8px;font-size:.8rem;">
+                        Lihat Rincian
                     </a>
-                @endif
+
+                    @if($b->status->value === 'pending')
+                        <a href="{{ route('customer.bookings.payment', $b) }}" class="btn btn-sm fw-bold text-white shadow-sm"
+                           style="background:var(--primary);border-radius:8px;font-size:.8rem;">
+                            <i class="fas fa-credit-card me-1"></i>Bayar Sekarang
+                        </a>
+                    @endif
+                </div>
             </div>
         </div>
     @empty
-        <div class="text-center py-12 bg-white rounded-2xl border border-slate-200">
-            <span class="text-4xl text-slate-300 block mb-2">📋</span>
-            <p class="text-slate-600 font-semibold mb-1">Belum ada riwayat pesanan.</p>
-            <p class="text-xs text-slate-400 mb-6">Pilih kendaraan atau gunakan rekomendasi untuk mulai menyewa.</p>
-            <a href="{{ route('customer.vehicles.index') }}" class="px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-xl text-sm hover:bg-blue-700 transition">
-                Jelajahi Mobil Sekarang
-            </a>
+        <div class="card border-0 text-center py-5 shadow-sm" style="border-radius:16px;">
+            <div class="card-body">
+                <i class="fas fa-calendar-times mb-3 text-muted" style="font-size:3rem;"></i>
+                <h5 class="fw-bold text-dark mb-1">Belum ada riwayat pesanan.</h5>
+                <p class="text-muted mb-4" style="font-size:.85rem;">Pilih kendaraan dari katalog atau gunakan rekomendasi perjalanan cerdas.</p>
+                <a href="{{ route('customer.vehicles.index') }}" class="btn btn-sm fw-bold text-white"
+                   style="background:var(--primary);border-radius:10px;padding:.5rem 1.25rem;">
+                    Jelajahi Mobil Sekarang
+                </a>
+            </div>
         </div>
     @endforelse
 </div>
 
-<div class="mt-6">
+<div class="mt-4">
     {{ $bookings->links() }}
 </div>
 @endsection
