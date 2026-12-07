@@ -54,7 +54,7 @@ class DashboardController extends Controller
         $featuredVehicles = Vehicle::active()
             ->with(['primaryImage'])
             ->latest()
-            ->take(4)
+            ->take(6)
             ->get();
 
         // Destinasi wisata populer

@@ -11,7 +11,7 @@ class DestinationController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Destination::active();
+        $query = Destination::active()->with(['images', 'primaryImage']);
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -33,7 +33,7 @@ class DestinationController extends Controller
 
     public function show(string $slug): View
     {
-        $destination = Destination::where('slug', $slug)->firstOrFail();
+        $destination = Destination::with(['images', 'primaryImage'])->where('slug', $slug)->firstOrFail();
 
         return view('customer.destinations.show', compact('destination'));
     }

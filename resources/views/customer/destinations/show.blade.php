@@ -85,6 +85,55 @@
                     </div>
                 </div>
 
+                @php
+                    $destShowImages = $destination->images->map(fn ($img) => asset('storage/' . $img->image_path))->values()->all();
+                    if (empty($destShowImages) && $destination->image_path) {
+                        $destShowImages = [asset('storage/' . $destination->image_path)];
+                    }
+                @endphp
+
+                @if(count($destShowImages) > 0)
+                    <!-- Destination Image Carousel Gallery -->
+                    <div class="mb-4">
+                        <div id="destShowCarousel" class="carousel slide rounded-3 overflow-hidden border" data-bs-ride="false" style="background: #161c22; border-color: var(--outline-variant) !important;">
+                            @if(count($destShowImages) > 1)
+                                <div class="carousel-indicators">
+                                    @foreach($destShowImages as $idx => $url)
+                                        <button type="button" data-bs-target="#destShowCarousel" data-bs-slide-to="{{ $idx }}" class="{{ $idx === 0 ? 'active' : '' }}" aria-current="{{ $idx === 0 ? 'true' : 'false' }}"></button>
+                                    @endforeach
+                                </div>
+                            @endif
+                            <div class="carousel-inner">
+                                @foreach($destShowImages as $idx => $url)
+                                    <div class="carousel-item {{ $idx === 0 ? 'active' : '' }}">
+                                        <img src="{{ $url }}" alt="{{ $destination->name }} - Foto {{ $idx + 1 }}" class="d-block w-100" style="height: 360px; object-fit: cover;">
+                                    </div>
+                                @endforeach
+                            </div>
+                            @if(count($destShowImages) > 1)
+                                <button class="carousel-control-prev" type="button" data-bs-target="#destShowCarousel" data-bs-slide="prev">
+                                    <span class="carousel-control-prev-icon rounded-circle bg-dark bg-opacity-50 p-3" aria-hidden="true"></span>
+                                    <span class="visually-hidden">Sebelumnya</span>
+                                </button>
+                                <button class="carousel-control-next" type="button" data-bs-target="#destShowCarousel" data-bs-slide="next">
+                                    <span class="carousel-control-next-icon rounded-circle bg-dark bg-opacity-50 p-3" aria-hidden="true"></span>
+                                    <span class="visually-hidden">Berikutnya</span>
+                                </button>
+                            @endif
+                        </div>
+                        @if(count($destShowImages) > 1)
+                            <div class="d-flex gap-2 overflow-auto mt-2 pb-1">
+                                @foreach($destShowImages as $idx => $url)
+                                    <button type="button" class="p-0 border rounded-2 overflow-hidden flex-shrink-0" style="width: 76px; height: 52px; border-color: var(--outline-variant) !important;"
+                                            data-bs-target="#destShowCarousel" data-bs-slide-to="{{ $idx }}">
+                                        <img src="{{ $url }}" class="w-100 h-100 object-fit-cover" alt="Thumbnail {{ $idx + 1 }}">
+                                    </button>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                @endif
+
                 <!-- Content Body -->
                 <div class="mb-4">
                     <h5 class="fw-bold mb-2" style="font-family: var(--font-heading); font-size: 1.1rem; color: var(--on-surface);">

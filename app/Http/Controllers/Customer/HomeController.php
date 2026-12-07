@@ -12,7 +12,7 @@ class HomeController extends Controller
     public function index(): View
     {
         $destinations = Destination::active()->latest()->take(6)->get();
-        $featuredVehicles = Vehicle::active()->with(['images', 'primaryImage'])->latest()->take(6)->get();
+        $featuredVehicles = Vehicle::active()->with(['images', 'primaryImage'])->latest()->take(8)->get();
 
         return view('customer.home', compact('destinations', 'featuredVehicles'));
     }

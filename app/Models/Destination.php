@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Destination extends Model
 {
@@ -16,6 +17,7 @@ class Destination extends Model
     protected $fillable = [
         'name',
         'slug',
+        'image_path',
         'description',
         'address',
         'city',
@@ -47,5 +49,15 @@ class Destination extends Model
     public function vacationPlans(): HasMany
     {
         return $this->hasMany(VacationPlan::class);
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(DestinationImage::class)->orderBy('sort_order');
+    }
+
+    public function primaryImage(): HasOne
+    {
+        return $this->hasOne(DestinationImage::class)->where('is_primary', true);
     }
 }

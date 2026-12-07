@@ -34,6 +34,10 @@ class CheckRole
             abort(403, 'Akses ditolak. Anda tidak memiliki izin untuk mengakses halaman ini.');
         }
 
+        if ($request->user()->is_active === false) {
+            abort(403, 'Akun Anda sedang dinonaktifkan oleh administrator.');
+        }
+
         return $next($request);
     }
 }

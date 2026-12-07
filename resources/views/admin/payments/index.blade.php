@@ -1,98 +1,104 @@
 @extends('layouts.admin')
 
-@section('title', 'Verifikasi Pembayaran – Admin TripMate')
+@section('title', 'Verifikasi Pembayaran — Admin TripMate')
 @section('page_title', 'Verifikasi Pembayaran Manual')
+@section('page_subtitle', 'Validasi bukti transfer masuk dan kelola status pelunasan reservasi pelanggan')
 
 @section('content')
-<div class="card border-0" style="border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover table-sm mb-0" style="font-size:.78rem;min-width:760px;">
-                <thead style="background:#f8fafc;">
-                    <tr style="color:#64748b;font-weight:700;text-transform:uppercase;font-size:.68rem;white-space:nowrap;">
-                        <th class="px-4 py-3">Kode Booking</th>
-                        <th class="px-4 py-3">Customer</th>
-                        <th class="px-4 py-3">Nominal</th>
-                        <th class="px-4 py-3">Metode</th>
-                        <th class="px-4 py-3">Waktu Bayar</th>
-                        <th class="px-4 py-3">Bukti Transfer</th>
-                        <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3 text-end">Aksi Verifikasi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($payments as $p)
-                        <tr>
-                            <td class="px-4 py-3 font-monospace fw-bold" style="white-space:nowrap;">
-                                <a href="{{ route('admin.bookings.show', $p->booking) }}" class="text-decoration-none" style="color:var(--primary);">
-                                    {{ $p->booking->booking_code }}
+<div class="adm-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table adm-table mb-0" style="min-width: 820px;">
+            <thead>
+                <tr>
+                    <th>Kode Booking</th>
+                    <th>Customer &amp; Armada</th>
+                    <th>Nominal</th>
+                    <th>Metode</th>
+                    <th>Waktu Bayar</th>
+                    <th>Bukti Transfer</th>
+                    <th>Status</th>
+                    <th class="text-end">Aksi Verifikasi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($payments as $p)
+                    <tr>
+                        <td class="font-monospace fw-bold" style="white-space: nowrap;">
+                            <a href="{{ route('admin.bookings.show', $p->booking) }}" class="text-decoration-none" style="color: var(--primary);">
+                                {{ $p->booking->booking_code }}
+                            </a>
+                        </td>
+                        <td style="white-space: nowrap;">
+                            <strong class="d-block" style="color: var(--on-surface);">{{ $p->booking->user->name }}</strong>
+                            <span style="font-size: 12px; color: var(--text-muted);">{{ $p->booking->vehicle->brand }} {{ $p->booking->vehicle->model }}</span>
+                        </td>
+                        <td class="fw-bold text-nowrap" style="font-family: var(--font-heading); font-size: 14px; color: var(--on-surface);">
+                            Rp {{ number_format((float) $p->amount, 0, ',', '.') }}
+                        </td>
+                        <td class="text-nowrap" style="color: var(--on-surface-variant);">{{ $p->payment_method->label() }}</td>
+                        <td class="text-nowrap" style="color: var(--text-muted); font-size: 12.5px;">
+                            {{ $p->paid_at ? $p->paid_at->format('d M Y, H:i') : '—' }}
+                        </td>
+                        <td class="text-nowrap">
+                            @if($p->proof_path)
+                                <a href="{{ asset('storage/' . $p->proof_path) }}" target="_blank" class="adm-btn-ghost" style="padding: 5px 10px; font-size: 12px;">
+                                    <span class="material-symbols-outlined" style="font-size: 16px;">image</span>
+                                    <span>Lihat Foto</span>
                                 </a>
-                            </td>
-                            <td class="px-4 py-3" style="white-space:nowrap;">
-                                <strong class="text-dark d-block">{{ $p->booking->user->name }}</strong>
-                                <span class="text-muted" style="font-size:.72rem;">{{ $p->booking->vehicle->brand }} {{ $p->booking->vehicle->model }}</span>
-                            </td>
-                            <td class="px-4 py-3 fw-bold text-dark text-nowrap" style="font-size:.85rem;">
-                                Rp {{ number_format((float) $p->amount, 0, ',', '.') }}
-                            </td>
-                            <td class="px-4 py-3 text-secondary text-nowrap">{{ $p->payment_method->label() }}</td>
-                            <td class="px-4 py-3 text-muted text-nowrap">
-                                {{ $p->paid_at ? $p->paid_at->format('d M Y, H:i') : '—' }}
-                            </td>
-                            <td class="px-4 py-3 text-nowrap">
-                                @if($p->proof_path)
-                                    <a href="{{ asset('storage/' . $p->proof_path) }}" target="_blank" class="btn btn-sm btn-light border fw-semibold" style="font-size:.72rem;">
-                                        <i class="fas fa-image me-1"></i>Lihat Foto
-                                    </a>
-                                @else
-                                    <span class="text-muted fst-italic">Belum diunggah</span>
-                                @endif
-                            </td>
-                            <td class="px-4 py-3 text-nowrap">
-                                @php
-                                    $badgeStyle = match($p->status->value) {
-                                        'paid' => 'background:#dcfce7;color:#15803d;',
-                                        'pending' => 'background:#fef3c7;color:#92400e;',
-                                        default => 'background:#fee2e2;color:#991b1b;'
-                                    };
-                                @endphp
-                                <span class="badge rounded-pill" style="{{ $badgeStyle }}font-size:.72rem;font-weight:600;">
-                                    {{ $p->status->label() }}
-                                </span>
-                            </td>
-                            <td class="px-4 py-3 text-end text-nowrap">
-                                @if($p->status->value === 'pending' && $p->proof_path)
-                                    <form action="{{ route('admin.payments.verify', $p) }}" method="POST" class="d-inline" onsubmit="return confirm('Verifikasi pembayaran ini sebagai LUNAS?');">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="btn btn-sm btn-success fw-bold" style="border-radius:6px;font-size:.72rem;">
-                                            <i class="fas fa-check me-1"></i>Verifikasi Lunas
-                                        </button>
-                                    </form>
-                                    <form action="{{ route('admin.payments.reject', $p) }}" method="POST" class="d-inline ms-1" onsubmit="return confirm('Tolak bukti pembayaran ini?');">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger fw-bold" style="border-radius:6px;font-size:.72rem;">
-                                            <i class="fas fa-times me-1"></i>Tolak
-                                        </button>
-                                    </form>
-                                @else
-                                    <span class="text-muted fst-italic" style="font-size:.75rem;">Selesai</span>
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="8" class="px-4 py-5 text-center text-muted">Tidak ada riwayat pembayaran.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                            @else
+                                <span class="fst-italic" style="color: var(--text-muted); font-size: 12px;">Belum diunggah</span>
+                            @endif
+                        </td>
+                        <td class="text-nowrap">
+                            @php
+                                $badgeStyle = match($p->status->value) {
+                                    'paid' => 'background: #dcfce7; color: #166534;',
+                                    'pending' => 'background: #fef3c7; color: #92400e;',
+                                    default => 'background: #fee2e2; color: #991b1b;'
+                                };
+                            @endphp
+                            <span class="adm-pill" style="{{ $badgeStyle }}">
+                                {{ $p->status->label() }}
+                            </span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @if($p->status->value === 'pending' && $p->proof_path)
+                                <form action="{{ route('admin.payments.verify', $p) }}" method="POST" class="d-inline" onsubmit="return confirm('Verifikasi pembayaran ini sebagai LUNAS?');">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="adm-btn-primary" style="padding: 6px 12px; font-size: 12px;">
+                                        <span class="material-symbols-outlined" style="font-size: 15px;">check</span>
+                                        <span>Verifikasi Lunas</span>
+                                    </button>
+                                </form>
+                                <form action="{{ route('admin.payments.reject', $p) }}" method="POST" class="d-inline ms-1" onsubmit="return confirm('Tolak bukti pembayaran ini?');">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold" style="border-radius: 8px; font-size: 12px; padding: 5px 10px;">
+                                        Tolak
+                                    </button>
+                                </form>
+                            @else
+                                <span class="fst-italic" style="font-size: 12px; color: var(--text-muted);">Selesai</span>
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="8" class="py-5 text-center" style="color: var(--text-muted);">
+                            <span class="material-symbols-outlined d-block mb-1" style="font-size: 36px; color: var(--outline);">payments</span>
+                            Tidak ada riwayat pembayaran.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
-        <div class="p-3 border-top">
+    @if($payments->hasPages())
+        <div class="p-3 border-top" style="border-color: var(--adm-border) !important;">
             {{ $payments->links() }}
         </div>
-    </div>
+    @endif
 </div>
 @endsection

@@ -40,6 +40,10 @@ class StoreVehicleRequest extends FormRequest
             'is_available' => ['nullable', 'boolean'],
             'status' => ['required', 'in:active,maintenance,inactive'],
             'description' => ['nullable', 'string'],
+            'primary_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
+            'images' => ['nullable', 'array'],
+            'images.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
+            'alt_text' => ['nullable', 'string', 'max:150'],
         ];
     }
 }

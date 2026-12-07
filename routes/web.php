@@ -56,6 +56,15 @@ Route::middleware('auth')->as('customer.')->group(function () {
     // 0. Dashboard Pelanggan
     Route::get('/dashboard', [Customer\DashboardController::class, 'index'])->name('dashboard');
 
+    // 0.b Akun Saya (Profil & Identitas Pelanggan)
+    Route::get('/account', [Customer\ProfileController::class, 'index'])->name('profile');
+    Route::put('/account', [Customer\ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/account/password', [Customer\ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::post('/account/avatar', [Customer\ProfileController::class, 'updateAvatar'])->name('profile.avatar');
+    Route::post('/account/documents', [Customer\ProfileController::class, 'updateDocument'])->name('profile.documents');
+    Route::get('/account/documents/{type}', [Customer\ProfileController::class, 'previewDocument'])->name('profile.documents.preview');
+    Route::put('/account/preferences', [Customer\ProfileController::class, 'updatePreferences'])->name('profile.preferences');
+
     // 1. Vacation Plans (Wizard Liburan & Rekomendasi)
     Route::prefix('vacation-plans')->as('vacation-plans.')->group(function () {
         Route::get('/', [Customer\VacationPlanController::class, 'index'])->name('index');
@@ -95,14 +104,14 @@ Route::prefix('admin')->as('admin.')->middleware(['auth', 'role:admin,staff'])->
     Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
     // Bookings management
-    Route::prefix('bookings')->as('bookings.')->group(function () {
+    Route::prefix('bookings')->as('bookings.')->middleware('permission:manage_bookings')->group(function () {
         Route::get('/', [Admin\BookingController::class, 'index'])->name('index');
         Route::get('/{booking}', [Admin\BookingController::class, 'show'])->name('show');
         Route::patch('/{booking}/status', [Admin\BookingController::class, 'updateStatus'])->name('update-status');
     });
 
     // Payments management & verification
-    Route::prefix('payments')->as('payments.')->group(function () {
+    Route::prefix('payments')->as('payments.')->middleware('permission:manage_payments')->group(function () {
         Route::get('/', [Admin\PaymentController::class, 'index'])->name('index');
         Route::get('/{payment}', [Admin\PaymentController::class, 'show'])->name('show');
         Route::patch('/{payment}/verify', [Admin\PaymentController::class, 'verify'])->name('verify');
@@ -110,15 +119,26 @@ Route::prefix('admin')->as('admin.')->middleware(['auth', 'role:admin,staff'])->
     });
 
     // Maintenance scheduling
-    Route::resource('maintenance', Admin\MaintenanceController::class);
+    Route::middleware('permission:manage_maintenance')->group(function () {
+        Route::resource('maintenance', Admin\MaintenanceController::class);
+    });
 
-    // ==========================================
-    // Admin Only: Fleet & Destination Management
-    // ==========================================
-    Route::middleware('role:admin')->group(function () {
+    // Fleet & Destination Management (Admin always, or Staff with permission)
+    Route::middleware('permission:manage_destinations')->group(function () {
         Route::resource('destinations', Admin\DestinationController::class)->except(['show']);
+    });
+
+    Route::middleware('permission:manage_vehicles')->group(function () {
         Route::resource('vehicles', Admin\VehicleController::class)->except(['show']);
         Route::post('vehicles/{vehicle}/images', [Admin\VehicleController::class, 'storeImage'])->name('vehicles.images.store');
         Route::delete('vehicles/{vehicle}/images/{image}', [Admin\VehicleController::class, 'destroyImage'])->name('vehicles.images.destroy');
+    });
+
+    // ==========================================
+    // Admin Only: Staff & Access Management
+    // ==========================================
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('staff', Admin\StaffController::class)->except(['show']);
+        Route::patch('staff/{staff}/toggle-active', [Admin\StaffController::class, 'toggleActive'])->name('staff.toggle-active');
     });
 });

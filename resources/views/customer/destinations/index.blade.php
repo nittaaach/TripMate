@@ -2,6 +2,37 @@
 
 @section('title', 'Destinasi Wisata – TripMate')
 
+@push('styles')
+<style>
+    .cust-dest-carousel .carousel-control-prev,
+    .cust-dest-carousel .carousel-control-next {
+        width: 36px;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+    .cust-dest-card:hover .cust-dest-carousel .carousel-control-prev,
+    .cust-dest-card:hover .cust-dest-carousel .carousel-control-next {
+        opacity: 1;
+    }
+    .cust-dest-carousel .carousel-control-prev-icon,
+    .cust-dest-carousel .carousel-control-next-icon {
+        width: 26px;
+        height: 26px;
+        background-color: rgba(22, 28, 34, 0.72);
+        border-radius: 50%;
+        background-size: 55%;
+    }
+    .cust-dest-carousel .carousel-indicators {
+        margin-bottom: 6px;
+    }
+    .cust-dest-carousel .carousel-indicators [data-bs-target] {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+    }
+</style>
+@endpush
+
 @section('content')
 <div style="max-width:1280px;margin:0 auto;">
 
@@ -69,16 +100,63 @@
     {{-- Destination Cards Grid --}}
     <div class="row g-4">
         @forelse($destinations as $dest)
+            @php
+                $destImages = $dest->images->map(fn ($img) => asset('storage/' . $img->image_path))->values()->all();
+                if (empty($destImages) && $dest->image_path) {
+                    $destImages = [asset('storage/' . $dest->image_path)];
+                }
+                $carouselId = 'destCardCarousel-' . $dest->id;
+            @endphp
             <div class="col-12 col-sm-6 col-lg-4">
-                <div style="background:var(--surface-lowest);border:1px solid var(--outline-variant);border-radius:14px;overflow:hidden;height:100%;display:flex;flex-direction:column;transition:box-shadow .2s;"
+                <div class="cust-dest-card"
+                     style="background:var(--surface-lowest);border:1px solid var(--outline-variant);border-radius:14px;overflow:hidden;height:100%;display:flex;flex-direction:column;transition:box-shadow .2s;"
                      onmouseover="this.style.boxShadow='0 4px 20px rgba(0,0,0,.08)'"
                      onmouseout="this.style.boxShadow='none'">
 
-                    {{-- Card Header Image Placeholder --}}
-                    <div style="height:140px;background:linear-gradient(135deg, var(--surface-container-low) 0%, var(--surface-container-high) 100%);display:flex;align-items:center;justify-content:center;position:relative;">
-                        <span class="material-symbols-outlined" style="font-size:48px;color:var(--outline-variant);">landscape</span>
+                    {{-- Card Header Image Carousel --}}
+                    <div style="height:190px;background:linear-gradient(135deg, var(--surface-container-low) 0%, var(--surface-container-high) 100%);position:relative;overflow:hidden;">
+                        @if(count($destImages) > 0)
+                            <div id="{{ $carouselId }}" class="carousel slide cust-dest-carousel h-100" data-bs-ride="false">
+                                @if(count($destImages) > 1)
+                                    <div class="carousel-indicators">
+                                        @foreach($destImages as $idx => $url)
+                                            <button type="button" data-bs-target="#{{ $carouselId }}" data-bs-slide-to="{{ $idx }}" class="{{ $idx === 0 ? 'active' : '' }}" aria-current="{{ $idx === 0 ? 'true' : 'false' }}" aria-label="Slide {{ $idx + 1 }}"></button>
+                                        @endforeach
+                                    </div>
+                                @endif
+                                <div class="carousel-inner h-100">
+                                    @foreach($destImages as $idx => $url)
+                                        <div class="carousel-item h-100 {{ $idx === 0 ? 'active' : '' }}">
+                                            <img src="{{ $url }}" alt="{{ $dest->name }} - Foto {{ $idx + 1 }}" class="d-block w-100 h-100 object-fit-cover">
+                                        </div>
+                                    @endforeach
+                                </div>
+                                @if(count($destImages) > 1)
+                                    <button class="carousel-control-prev" type="button" data-bs-target="#{{ $carouselId }}" data-bs-slide="prev">
+                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Sebelumnya</span>
+                                    </button>
+                                    <button class="carousel-control-next" type="button" data-bs-target="#{{ $carouselId }}" data-bs-slide="next">
+                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Berikutnya</span>
+                                    </button>
+                                @endif
+                            </div>
+                        @else
+                            <div class="d-flex align-items-center justify-content-center h-100">
+                                <span class="material-symbols-outlined" style="font-size:48px;color:var(--outline-variant);">landscape</span>
+                            </div>
+                        @endif
+
+                        @if(count($destImages) > 1)
+                            <span style="position:absolute;bottom:10px;left:10px;z-index:3;padding:2px 8px;border-radius:999px;background:rgba(22,28,34,0.72);color:#fff;font-size:11px;font-weight:600;backdrop-filter:blur(4px);display:inline-flex;align-items:center;gap:4px;">
+                                <span class="material-symbols-outlined" style="font-size:13px;">photo_library</span>
+                                {{ count($destImages) }} Foto
+                            </span>
+                        @endif
+
                         {{-- Terrain Badge --}}
-                        <span style="position:absolute;top:10px;right:10px;padding:3px 10px;border-radius:999px;background:rgba(0,96,69,.1);color:var(--primary);font-size:11px;font-weight:700;backdrop-filter:blur(4px);">
+                        <span style="position:absolute;top:10px;right:10px;z-index:3;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.92);color:var(--primary);font-size:11px;font-weight:700;backdrop-filter:blur(4px);box-shadow:0 2px 6px rgba(0,0,0,0.08);">
                             {{ $dest->terrain_type->label() }}
                         </span>
                     </div>

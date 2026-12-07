@@ -1,84 +1,90 @@
 @extends('layouts.admin')
 
-@section('title', 'Jadwal Perawatan Armada – Admin TripMate')
+@section('title', 'Jadwal Perawatan Armada — Admin TripMate')
 @section('page_title', 'Jadwal Perawatan (Maintenance) Armada')
+@section('page_subtitle', 'Unit dalam periode perawatan aktif otomatis diblokir dari kalender reservasi sistem')
 
 @section('content')
 <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3 mb-4">
-    <p class="text-muted mb-0" style="font-size:.875rem;">Unit dalam periode perawatan aktif otomatis diblokir dari reservasi sistem</p>
-    <a href="{{ route('admin.maintenance.create') }}" class="btn btn-sm fw-bold text-white shadow-sm"
-       style="background:var(--primary);border-radius:10px;padding:.5rem 1.25rem;">
-        <i class="fas fa-plus me-1"></i>Jadwalkan Perawatan
+    <p class="mb-0" style="font-size: 13.5px; color: var(--text-muted);">
+        Total <strong>{{ $maintenances->total() }}</strong> jadwal perawatan armada
+    </p>
+    <a href="{{ route('admin.maintenance.create') }}" class="adm-btn-primary">
+        <span class="material-symbols-outlined" style="font-size: 18px;">build_circle</span>
+        <span>Jadwalkan Perawatan</span>
     </a>
 </div>
 
-<div class="card border-0" style="border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover table-sm mb-0" style="font-size:.78rem;min-width:700px;">
-                <thead style="background:#f8fafc;">
-                    <tr style="color:#64748b;font-weight:700;text-transform:uppercase;font-size:.68rem;white-space:nowrap;">
-                        <th class="px-4 py-3">Kendaraan</th>
-                        <th class="px-4 py-3">Uraian / Jenis Perawatan</th>
-                        <th class="px-4 py-3">Mulai Perawatan</th>
-                        <th class="px-4 py-3">Selesai Perawatan</th>
-                        <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3 text-end">Aksi</th>
+<div class="adm-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table adm-table mb-0" style="min-width: 740px;">
+            <thead>
+                <tr>
+                    <th>Kendaraan</th>
+                    <th>Uraian / Jenis Perawatan</th>
+                    <th>Mulai Perawatan</th>
+                    <th>Selesai Perawatan</th>
+                    <th>Status</th>
+                    <th class="text-end">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($maintenances as $m)
+                    <tr>
+                        <td style="white-space: nowrap;">
+                            <strong class="d-block" style="font-family: var(--font-heading); font-size: 14px; color: var(--on-surface);">{{ $m->vehicle->brand }} {{ $m->vehicle->model }}</strong>
+                            <span class="font-monospace" style="font-size: 11.5px; color: var(--text-muted);">{{ $m->vehicle->vehicle_code }}</span>
+                        </td>
+                        <td style="color: var(--on-surface-variant);">
+                            {{ $m->description }}
+                        </td>
+                        <td class="text-nowrap" style="color: var(--text-muted); font-size: 12.5px;">
+                            {{ $m->start_datetime->format('d M Y, H:i') }}
+                        </td>
+                        <td class="text-nowrap" style="color: var(--text-muted); font-size: 12.5px;">
+                            {{ $m->end_datetime ? $m->end_datetime->format('d M Y, H:i') : 'Sampai selesai' }}
+                        </td>
+                        <td class="text-nowrap">
+                            @php
+                                $badgeStyle = match($m->status->value) {
+                                    'in_progress' => 'background: #fef3c7; color: #92400e;',
+                                    'completed' => 'background: #dcfce7; color: #166534;',
+                                    default => 'background: #f1f5f9; color: #475569;'
+                                };
+                            @endphp
+                            <span class="adm-pill" style="{{ $badgeStyle }}">
+                                {{ $m->status->label() }}
+                            </span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a href="{{ route('admin.maintenance.edit', $m) }}" class="adm-btn-ghost" style="padding: 5px 11px; font-size: 12px;">
+                                Edit
+                            </a>
+                            <form action="{{ route('admin.maintenance.destroy', $m) }}" method="POST" class="d-inline ms-1" onsubmit="return confirm('Hapus jadwal perawatan ini?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold" style="font-size: 12px; border-radius: 8px; padding: 5px 11px;">
+                                    Hapus
+                                </button>
+                            </form>
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    @forelse($maintenances as $m)
-                        <tr>
-                            <td class="px-4 py-3" style="white-space:nowrap;">
-                                <strong class="text-dark d-block" style="font-size:.85rem;">{{ $m->vehicle->brand }} {{ $m->vehicle->model }}</strong>
-                                <span class="text-muted font-monospace" style="font-size:.72rem;">{{ $m->vehicle->vehicle_code }}</span>
-                            </td>
-                            <td class="px-4 py-3 text-secondary">
-                                {{ $m->description }}
-                            </td>
-                            <td class="px-4 py-3 text-muted text-nowrap">
-                                {{ $m->start_datetime->format('d M Y, H:i') }}
-                            </td>
-                            <td class="px-4 py-3 text-muted text-nowrap">
-                                {{ $m->end_datetime ? $m->end_datetime->format('d M Y, H:i') : 'Sampai selesai' }}
-                            </td>
-                            <td class="px-4 py-3 text-nowrap">
-                                @php
-                                    $badgeStyle = match($m->status->value) {
-                                        'in_progress' => 'background:#fef3c7;color:#92400e;',
-                                        'completed' => 'background:#dcfce7;color:#15803d;',
-                                        default => 'background:#f1f5f9;color:#475569;'
-                                    };
-                                @endphp
-                                <span class="badge rounded-pill" style="{{ $badgeStyle }}font-size:.72rem;font-weight:600;">
-                                    {{ $m->status->label() }}
-                                </span>
-                            </td>
-                            <td class="px-4 py-3 text-end text-nowrap">
-                                <a href="{{ route('admin.maintenance.edit', $m) }}" class="btn btn-sm btn-outline-secondary" style="font-size:.72rem;border-radius:6px;">
-                                    Edit
-                                </a>
-                                <form action="{{ route('admin.maintenance.destroy', $m) }}" method="POST" class="d-inline ms-1" onsubmit="return confirm('Hapus jadwal perawatan ini?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" style="font-size:.72rem;border-radius:6px;">
-                                        Hapus
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="px-4 py-5 text-center text-muted">Tidak ada jadwal perawatan armada.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                @empty
+                    <tr>
+                        <td colspan="6" class="py-5 text-center" style="color: var(--text-muted);">
+                            <span class="material-symbols-outlined d-block mb-1" style="font-size: 36px; color: var(--outline);">handyman</span>
+                            Tidak ada jadwal perawatan armada.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
-        <div class="p-3 border-top">
+    @if($maintenances->hasPages())
+        <div class="p-3 border-top" style="border-color: var(--adm-border) !important;">
             {{ $maintenances->links() }}
         </div>
-    </div>
+    @endif
 </div>
 @endsection

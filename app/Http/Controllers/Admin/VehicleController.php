@@ -8,6 +8,7 @@ use App\Models\Vehicle;
 use App\Models\VehicleImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -37,15 +38,40 @@ class VehicleController extends Controller
 
     public function store(StoreVehicleRequest $request): RedirectResponse
     {
-        $validated = $request->validated();
+        $validated = Arr::except($request->validated(), ['primary_image', 'images', 'alt_text']);
         $validated['requires_driver'] = $request->boolean('requires_driver', false);
         $validated['has_ac'] = $request->boolean('has_ac', true);
         $validated['is_available'] = $request->boolean('is_available', true);
 
         $vehicle = Vehicle::create($validated);
 
+        $sortOrder = 1;
+        $altText = $request->input('alt_text');
+
+        if ($request->hasFile('primary_image')) {
+            $path = $request->file('primary_image')->store('vehicles', 'public');
+            $vehicle->images()->create([
+                'image_path' => $path,
+                'alt_text' => $altText ?: ($vehicle->brand . ' ' . $vehicle->model),
+                'is_primary' => true,
+                'sort_order' => $sortOrder++,
+            ]);
+        }
+
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $file) {
+                $path = $file->store('vehicles', 'public');
+                $vehicle->images()->create([
+                    'image_path' => $path,
+                    'alt_text' => $altText ?: ($vehicle->brand . ' ' . $vehicle->model),
+                    'is_primary' => $vehicle->images()->count() === 0,
+                    'sort_order' => $sortOrder++,
+                ]);
+            }
+        }
+
         return redirect()->route('admin.vehicles.edit', $vehicle)
-            ->with('success', 'Kendaraan berhasil ditambahkan. Anda dapat mengunggah foto armada di bawah.');
+            ->with('success', 'Kendaraan berhasil ditambahkan' . ($sortOrder > 1 ? ' beserta foto armada.' : '. Anda dapat mengunggah foto armada di bawah.'));
     }
 
     public function edit(Vehicle $vehicle): View
@@ -57,7 +83,7 @@ class VehicleController extends Controller
 
     public function update(StoreVehicleRequest $request, Vehicle $vehicle): RedirectResponse
     {
-        $validated = $request->validated();
+        $validated = Arr::except($request->validated(), ['primary_image', 'images', 'alt_text']);
         $validated['requires_driver'] = $request->boolean('requires_driver', false);
         $validated['has_ac'] = $request->boolean('has_ac', true);
         $validated['is_available'] = $request->boolean('is_available', true);

@@ -29,6 +29,12 @@ class StoreDestinationRequest extends FormRequest
             'road_condition' => ['required', 'in:good,moderate,rough,offroad'],
             'accessibility_notes' => ['nullable', 'string'],
             'is_active' => ['nullable', 'boolean'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
+            'images' => ['nullable', 'array'],
+            'images.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
+            'remove_image' => ['nullable', 'boolean'],
+            'remove_image_ids' => ['nullable', 'array'],
+            'remove_image_ids.*' => ['integer'],
         ];
     }
 }
