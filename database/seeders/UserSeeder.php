@@ -20,6 +20,10 @@ class UserSeeder extends Seeder
                 'phone' => '081200000001',
                 'role' => UserRole::Admin,
                 'is_active' => true,
+                'staff_code' => 'ADM-001',
+                'job_title' => 'Senior Ops Manager',
+                'department' => 'Hub SCBD Jakarta',
+                'staff_status' => 'active',
             ]
         );
 
@@ -32,6 +36,10 @@ class UserSeeder extends Seeder
                 'phone' => '081200000002',
                 'role' => UserRole::Staff,
                 'is_active' => true,
+                'staff_code' => 'STF-001',
+                'job_title' => 'Staff Operasional',
+                'department' => 'Operasional & Serah Terima',
+                'staff_status' => 'active',
             ]
         );
 

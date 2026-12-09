@@ -18,7 +18,9 @@ class CheckPermission
         $user = $request->user();
 
         if (! $user) {
-            return redirect()->guest(route('login'));
+            $loginRoute = ($request->is('admin') || $request->is('admin/*')) ? 'admin.login' : 'login';
+
+            return redirect()->guest(route($loginRoute));
         }
 
         if (! $user->hasPermission($permission)) {

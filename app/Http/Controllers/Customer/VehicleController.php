@@ -39,7 +39,7 @@ class VehicleController extends Controller
             $query->where('daily_rate', '<=', (float) $request->input('max_rate'));
         }
 
-        $vehicles = $query->paginate(12)->withQueryString();
+        $vehicles = $query->paginate($this->resolvePerPage($request, 10))->withQueryString();
 
         // Optional date availability filter
         if ($request->filled('pickup_date') && $request->filled('return_date')) {

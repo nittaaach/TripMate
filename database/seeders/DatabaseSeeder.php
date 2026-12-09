@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             DestinationSeeder::class,
             VehicleSeeder::class,
+            OperationalDummySeeder::class,
         ]);
     }
 }

@@ -23,7 +23,7 @@ class DestinationController extends Controller
                   ->orWhere('city', 'like', '%' . $request->input('search') . '%');
             })
             ->latest()
-            ->paginate(15)
+            ->paginate($this->resolvePerPage($request, 10))
             ->withQueryString();
 
         return view('admin.destinations.index', compact('destinations'));

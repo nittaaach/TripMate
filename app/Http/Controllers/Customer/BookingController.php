@@ -28,7 +28,8 @@ class BookingController extends Controller
         $bookings = $request->user()->bookings()
             ->with(['vehicle.primaryImage', 'latestPayment'])
             ->latest()
-            ->paginate(10);
+            ->paginate($this->resolvePerPage($request, 10))
+            ->withQueryString();
 
         return view('customer.bookings.index', compact('bookings'));
     }

@@ -26,7 +26,7 @@ class DestinationController extends Controller
             $query->where('terrain_type', $request->input('terrain_type'));
         }
 
-        $destinations = $query->paginate(12)->withQueryString();
+        $destinations = $query->paginate($this->resolvePerPage($request, 10))->withQueryString();
 
         return view('customer.destinations.index', compact('destinations'));
     }

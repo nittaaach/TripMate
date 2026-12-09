@@ -4,34 +4,58 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\BookingStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\UserRole;
 use App\Enums\VehicleCategory;
 use App\Enums\VehicleStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Destination;
 use App\Models\Payment;
+use App\Models\User;
 use App\Models\Vehicle;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $totalVehicles = Vehicle::whereNull('archived_at')->count();
+        $activeVehicles = Vehicle::whereNull('archived_at')->where('status', VehicleStatus::Active)->count();
+        $maintenanceVehicles = Vehicle::whereNull('archived_at')->where('status', VehicleStatus::Maintenance)->count();
+        $ongoingBookingsCount = Booking::where('status', BookingStatus::Ongoing)->count();
+        $rentedVehicles = min($activeVehicles, $ongoingBookingsCount);
+        $availableVehicles = max(0, $activeVehicles - $rentedVehicles);
+
+        $pendingDocuments = User::where('role', UserRole::Customer)
+            ->where(fn ($q) => $q->where('ktp_status', 'pending')->orWhere('sim_status', 'pending'))
+            ->count();
+
+        $pendingBookingsCount = Booking::where('status', BookingStatus::Pending)->count();
+        $pendingPaymentsCount = Payment::where('status', PaymentStatus::Pending)->count();
+
         $stats = [
-            'total_vehicles' => Vehicle::count(),
-            'active_vehicles' => Vehicle::where('status', VehicleStatus::Active)->count(),
+            'total_bookings' => Booking::count(),
+            'total_vehicles' => $totalVehicles,
+            'active_vehicles' => $activeVehicles,
+            'available_vehicles' => $availableVehicles,
+            'rented_vehicles' => $rentedVehicles,
+            'maintenance_vehicles' => $maintenanceVehicles,
             'total_destinations' => Destination::count(),
-            'pending_bookings' => Booking::where('status', BookingStatus::Pending)->count(),
-            'active_bookings' => Booking::where('status', BookingStatus::Ongoing)->count(),
-            'pending_payments' => Payment::where('status', PaymentStatus::Pending)->count(),
+            'pending_bookings' => $pendingBookingsCount,
+            'active_bookings' => $ongoingBookingsCount,
+            'pending_payments' => $pendingPaymentsCount,
+            'pending_documents' => $pendingDocuments,
             'total_revenue' => (float) Payment::where('status', PaymentStatus::Paid)->sum('amount'),
+            'escrow_deposits' => (float) Booking::whereIn('status', [BookingStatus::Confirmed, BookingStatus::Ongoing])->sum('deposit_amount'),
+            'total_action_tasks' => $pendingBookingsCount + $pendingDocuments + $pendingPaymentsCount,
         ];
 
-        $recentBookings = Booking::with(['user', 'vehicle'])
+        $recentBookings = Booking::with(['user', 'vehicle', 'latestPayment'])
             ->latest()
-            ->take(5)
-            ->get();
+            ->paginate($this->resolvePerPage($request, 5, 'recent_per_page'), ['*'], 'recent_page')
+            ->withQueryString();
 
         $pendingPayments = Payment::with(['booking.user', 'booking.vehicle'])
             ->where('status', PaymentStatus::Pending)
@@ -60,11 +84,11 @@ class DashboardController extends Controller
                 'url' => route('admin.bookings.show', $b->id),
             ]);
 
-        // Monthly trend (last 6 months) aggregated in PHP for cross-DB compatibility (MySQL + SQLite)
+        // Monthly trend (last 6 months)
         $startMonth = Carbon::now()->startOfMonth()->subMonths(5);
         $months = collect(range(0, 5))->map(fn (int $offset) => $startMonth->copy()->addMonths($offset));
 
-        $recentSixMonthBookings = Booking::where('created_at', '>=', $startMonth)->get(['id', 'created_at']);
+        $recentSixMonthBookings = Booking::where('created_at', '>=', $startMonth)->get(['id', 'deposit_amount', 'created_at']);
         $recentSixMonthPayments = Payment::where('status', PaymentStatus::Paid)
             ->where('created_at', '>=', $startMonth)
             ->get(['id', 'amount', 'created_at']);
@@ -72,22 +96,45 @@ class DashboardController extends Controller
         $monthlyLabels = [];
         $monthlyBookingCounts = [];
         $monthlyRevenueTotals = [];
+        $monthlyEscrowTotals = [];
 
         foreach ($months as $month) {
             $key = $month->format('Y-m');
             $monthlyLabels[] = $month->translatedFormat('M Y');
-            $monthlyBookingCounts[] = $recentSixMonthBookings
-                ->filter(fn ($b) => $b->created_at?->format('Y-m') === $key)
-                ->count();
-            $monthlyRevenueTotals[] = (float) $recentSixMonthPayments
-                ->filter(fn ($p) => $p->created_at?->format('Y-m') === $key)
-                ->sum('amount');
+            $monthlyBookingCounts[] = $recentSixMonthBookings->filter(fn ($b) => $b->created_at?->format('Y-m') === $key)->count();
+            $monthlyRevenueTotals[] = (float) $recentSixMonthPayments->filter(fn ($p) => $p->created_at?->format('Y-m') === $key)->sum('amount');
+            $monthlyEscrowTotals[] = (float) $recentSixMonthBookings->filter(fn ($b) => $b->created_at?->format('Y-m') === $key)->sum('deposit_amount');
         }
 
         $monthlyTrendChart = [
             'labels' => $monthlyLabels,
             'bookings' => $monthlyBookingCounts,
             'revenue' => $monthlyRevenueTotals,
+            'escrow' => $monthlyEscrowTotals,
+        ];
+
+        // Weekly trend (last 6 weeks)
+        $startWeek = Carbon::now()->startOfWeek()->subWeeks(5);
+        $weeks = collect(range(0, 5))->map(fn (int $offset) => $startWeek->copy()->addWeeks($offset));
+        $weeklyLabels = [];
+        $weeklyRevenue = [];
+        $weeklyEscrow = [];
+
+        foreach ($weeks as $week) {
+            $weekEnd = $week->copy()->endOfWeek();
+            $weeklyLabels[] = 'M' . $week->weekOfYear . ' (' . $week->format('d/m') . ')';
+            $weeklyRevenue[] = (float) $recentSixMonthPayments
+                ->filter(fn ($p) => $p->created_at && $p->created_at->between($week, $weekEnd))
+                ->sum('amount');
+            $weeklyEscrow[] = (float) $recentSixMonthBookings
+                ->filter(fn ($b) => $b->created_at && $b->created_at->between($week, $weekEnd))
+                ->sum('deposit_amount');
+        }
+
+        $weeklyTrendChart = [
+            'labels' => $weeklyLabels,
+            'revenue' => $weeklyRevenue,
+            'escrow' => $weeklyEscrow,
         ];
 
         // Booking status breakdown
@@ -113,7 +160,8 @@ class DashboardController extends Controller
         ];
 
         // Fleet status & category distribution
-        $vehicleCountsByStatus = Vehicle::selectRaw('status, COUNT(*) as aggregate')
+        $vehicleCountsByStatus = Vehicle::whereNull('archived_at')
+            ->selectRaw('status, COUNT(*) as aggregate')
             ->groupBy('status')
             ->pluck('aggregate', 'status');
 
@@ -131,7 +179,8 @@ class DashboardController extends Controller
             ],
         ];
 
-        $vehicleCountsByCategory = Vehicle::selectRaw('category, COUNT(*) as aggregate')
+        $vehicleCountsByCategory = Vehicle::whereNull('archived_at')
+            ->selectRaw('category, COUNT(*) as aggregate')
             ->groupBy('category')
             ->pluck('aggregate', 'category');
 
@@ -149,6 +198,7 @@ class DashboardController extends Controller
             'pendingPayments',
             'activeMapBookings',
             'monthlyTrendChart',
+            'weeklyTrendChart',
             'bookingStatusChart',
             'vehicleStatusChart',
             'vehicleCategoryChart'

@@ -1,90 +1,92 @@
 @extends('layouts.admin')
 
-@section('title', 'Jadwal Perawatan Armada — Admin TripMate')
-@section('page_title', 'Jadwal Perawatan (Maintenance) Armada')
-@section('page_subtitle', 'Unit dalam periode perawatan aktif otomatis diblokir dari kalender reservasi sistem')
+@section('title', 'Jadwal Maintenance — TripMate Automotive Admin')
+@section('page_title', 'Jadwal Maintenance')
+@section('page_subtitle', 'Pantau servis berkala, perbaikan unit, dan kesiapan teknis armada')
+
+@section('topbar_actions')
+    <a href="{{ route('admin.maintenance.create') }}" class="tm-btn-primary text-xs">
+        <span class="material-symbols-outlined text-[18px]">build</span>
+        Tambah Jadwal
+    </a>
+@endsection
 
 @section('content')
-<div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3 mb-4">
-    <p class="mb-0" style="font-size: 13.5px; color: var(--text-muted);">
-        Total <strong>{{ $maintenances->total() }}</strong> jadwal perawatan armada
-    </p>
-    <a href="{{ route('admin.maintenance.create') }}" class="adm-btn-primary">
-        <span class="material-symbols-outlined" style="font-size: 18px;">build_circle</span>
-        <span>Jadwalkan Perawatan</span>
-    </a>
-</div>
+<form method="GET" action="{{ route('admin.maintenance.index') }}" class="tm-card p-4 mb-5 flex flex-wrap items-center gap-3">
+    <select name="status" class="tm-select sm:w-56 h-10">
+        <option value="">Semua Status Perawatan</option>
+        @foreach(\App\Enums\MaintenanceStatus::cases() as $st)
+            <option value="{{ $st->value }}" @selected(request('status') === $st->value)>{{ $st->label() }}</option>
+        @endforeach
+    </select>
+    <button type="submit" class="tm-btn-primary h-10 px-4 text-xs">Filter</button>
+    @if(request()->filled('status'))
+        <a href="{{ route('admin.maintenance.index') }}" class="tm-btn-secondary h-10 px-3.5 text-xs">Reset</a>
+    @endif
+</form>
 
-<div class="adm-card overflow-hidden">
-    <div class="table-responsive">
-        <table class="table adm-table mb-0" style="min-width: 740px;">
-            <thead>
-                <tr>
-                    <th>Kendaraan</th>
-                    <th>Uraian / Jenis Perawatan</th>
-                    <th>Mulai Perawatan</th>
-                    <th>Selesai Perawatan</th>
-                    <th>Status</th>
-                    <th class="text-end">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($maintenances as $m)
+<section class="tm-card overflow-hidden">
+    @if($maintenances->isEmpty())
+        <x-admin.empty-state icon="build" title="Belum ada jadwal maintenance" description="Jadwalkan perawatan berkala untuk menjaga performa dan keselamatan armada.">
+            <a href="{{ route('admin.maintenance.create') }}" class="tm-btn-primary text-xs">Buat Jadwal Maintenance</a>
+        </x-admin.empty-state>
+    @else
+        <div class="overflow-x-auto overflow-y-auto max-h-[480px]">
+            <table class="tm-table min-w-[780px]">
+                <thead class="sticky top-0 z-10">
                     <tr>
-                        <td style="white-space: nowrap;">
-                            <strong class="d-block" style="font-family: var(--font-heading); font-size: 14px; color: var(--on-surface);">{{ $m->vehicle->brand }} {{ $m->vehicle->model }}</strong>
-                            <span class="font-monospace" style="font-size: 11.5px; color: var(--text-muted);">{{ $m->vehicle->vehicle_code }}</span>
-                        </td>
-                        <td style="color: var(--on-surface-variant);">
-                            {{ $m->description }}
-                        </td>
-                        <td class="text-nowrap" style="color: var(--text-muted); font-size: 12.5px;">
-                            {{ $m->start_datetime->format('d M Y, H:i') }}
-                        </td>
-                        <td class="text-nowrap" style="color: var(--text-muted); font-size: 12.5px;">
-                            {{ $m->end_datetime ? $m->end_datetime->format('d M Y, H:i') : 'Sampai selesai' }}
-                        </td>
-                        <td class="text-nowrap">
-                            @php
-                                $badgeStyle = match($m->status->value) {
-                                    'in_progress' => 'background: #fef3c7; color: #92400e;',
-                                    'completed' => 'background: #dcfce7; color: #166534;',
-                                    default => 'background: #f1f5f9; color: #475569;'
-                                };
-                            @endphp
-                            <span class="adm-pill" style="{{ $badgeStyle }}">
-                                {{ $m->status->label() }}
-                            </span>
-                        </td>
-                        <td class="text-end text-nowrap">
-                            <a href="{{ route('admin.maintenance.edit', $m) }}" class="adm-btn-ghost" style="padding: 5px 11px; font-size: 12px;">
-                                Edit
-                            </a>
-                            <form action="{{ route('admin.maintenance.destroy', $m) }}" method="POST" class="d-inline ms-1" onsubmit="return confirm('Hapus jadwal perawatan ini?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold" style="font-size: 12px; border-radius: 8px; padding: 5px 11px;">
-                                    Hapus
-                                </button>
-                            </form>
-                        </td>
+                        <th>Kendaraan</th>
+                        <th>Jadwal Mulai</th>
+                        <th>Estimasi Selesai</th>
+                        <th>Keterangan Perawatan</th>
+                        <th>Status</th>
+                        <th class="text-right">Aksi</th>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="6" class="py-5 text-center" style="color: var(--text-muted);">
-                            <span class="material-symbols-outlined d-block mb-1" style="font-size: 36px; color: var(--outline);">handyman</span>
-                            Tidak ada jadwal perawatan armada.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-
-    @if($maintenances->hasPages())
-        <div class="p-3 border-top" style="border-color: var(--adm-border) !important;">
-            {{ $maintenances->links() }}
+                </thead>
+                <tbody>
+                    @foreach($maintenances as $item)
+                        @php
+                            $mTone = match($item->status->value) {
+                                'completed' => 'emerald',
+                                'in_progress' => 'blue',
+                                'scheduled' => 'amber',
+                                default => 'gray',
+                            };
+                        @endphp
+                        <tr>
+                            <td>
+                                <div class="font-semibold text-text-primary">{{ $item->vehicle?->brand }} {{ $item->vehicle?->model }}</div>
+                                <div class="text-[11px] font-mono text-text-secondary">{{ $item->vehicle?->license_plate ?: $item->vehicle?->vehicle_code }}</div>
+                            </td>
+                            <td class="text-xs text-text-secondary whitespace-nowrap">{{ $item->start_datetime?->translatedFormat('d M Y, H:i') }}</td>
+                            <td class="text-xs text-text-secondary whitespace-nowrap">{{ $item->end_datetime?->translatedFormat('d M Y, H:i') ?? '-' }}</td>
+                            <td class="text-xs text-text-primary max-w-sm">{{ $item->description }}</td>
+                            <td>
+                                <x-admin.status-badge :tone="$mTone" dot>{{ $item->status->label() }}</x-admin.status-badge>
+                            </td>
+                            <td class="text-right">
+                                <div class="inline-flex items-center justify-end gap-1">
+                                    <a href="{{ route('admin.maintenance.edit', $item) }}" class="tm-action-icon-btn hover:bg-app-bg hover:text-primary">
+                                        <span class="material-symbols-outlined">edit</span>
+                                    </a>
+                                    <form action="{{ route('admin.maintenance.destroy', $item) }}" method="POST" onsubmit="return confirm('Hapus jadwal maintenance ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="tm-action-icon-btn hover:bg-danger-bg hover:text-danger">
+                                            <span class="material-symbols-outlined">delete</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        <div class="px-6 py-3.5 border-t border-card-border bg-[#FAFBFD] flex flex-wrap items-center justify-between gap-3 text-xs text-text-secondary">
+            <span>Menampilkan {{ $maintenances->firstItem() ?? 0 }}–{{ $maintenances->lastItem() ?? 0 }} dari {{ $maintenances->total() }} jadwal</span>
+            <div>{{ $maintenances->onEachSide(1)->links() }}</div>
         </div>
     @endif
-</div>
+</section>
 @endsection

@@ -1,0 +1,262 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/layouts/admin.blade.php';
+@source '../views/layouts/staff.blade.php';
+@source '../views/admin/**/*.blade.php';
+@source '../views/components/admin/**/*.blade.php';
+@source '../views/vendor/pagination/**/*.blade.php';
+
+@theme {
+    --color-app-bg: #F2F3F4;
+    --color-surface: #FFFFFF;
+    --color-surface-subtle: #F7F9FF;
+    --color-surface-low: #EFF4FC;
+    --color-card-border: #E2E5E8;
+    --color-primary: #187A5B;
+    --color-primary-dark: #006045;
+    --color-primary-hover: #13634A;
+    --color-primary-subtle: #E8F5F1;
+    --color-text-primary: #17191C;
+    --color-text-secondary: #777D84;
+    --color-danger: #B84036;
+    --color-danger-bg: #FEF2F2;
+    --color-warning: #A66B16;
+    --color-warning-bg: #FEF3C7;
+    --color-badge-amber-bg: #FEF3C7;
+    --color-badge-amber-text: #92400E;
+    --color-badge-blue-bg: #E0F2FE;
+    --color-badge-blue-text: #0369A1;
+    --color-badge-green-bg: #DCFCE7;
+    --color-badge-green-text: #166534;
+    --color-badge-emerald-bg: #D1FAE5;
+    --color-badge-emerald-text: #065F46;
+    --color-badge-red-bg: #FEE2E2;
+    --color-badge-red-text: #991B1B;
+    --color-badge-gray-bg: #F3F4F6;
+    --color-badge-gray-text: #4B5563;
+
+    --font-headline: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    --radius-card: 12px;
+    --shadow-card: 0 1px 3px rgba(23, 25, 28, 0.04);
+    --shadow-card-hover: 0 8px 24px rgba(23, 25, 28, 0.07);
+    --shadow-modal: 0 24px 48px rgba(23, 25, 28, 0.14);
+}
+
+@layer base {
+    body {
+        background-color: #F2F3F4;
+        font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+        color: #17191C;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .font-headline {
+        font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    }
+
+    ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #D1D5DB;
+        border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #9CA3AF;
+    }
+}
+
+/* Stitch Admin Utility Classes */
+.tm-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E5E8;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(23, 25, 28, 0.04);
+}
+
+.tm-card-hover {
+    transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.tm-card-hover:hover {
+    box-shadow: 0 8px 24px rgba(23, 25, 28, 0.07);
+    border-color: #D3D7DC;
+}
+
+.tm-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: #187A5B;
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.625rem 1.125rem;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.16s ease, box-shadow 0.16s ease, transform 0.1s ease;
+}
+
+.tm-btn-primary:hover {
+    background-color: #13634A;
+    box-shadow: 0 4px 12px rgba(24, 122, 91, 0.22);
+}
+
+.tm-btn-primary:active {
+    transform: scale(0.99);
+}
+
+.tm-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: #FFFFFF;
+    color: #17191C;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.625rem 1rem;
+    border-radius: 8px;
+    border: 1px solid #E2E5E8;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.tm-btn-secondary:hover {
+    background-color: #F2F3F4;
+    border-color: #D3D7DC;
+}
+
+.tm-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: #B84036;
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.625rem 1.125rem;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.16s ease;
+}
+
+.tm-btn-danger:hover {
+    background-color: #991B1B;
+}
+
+.tm-input,
+.tm-select,
+.tm-textarea {
+    width: 100%;
+    background-color: #FFFFFF;
+    border: 1px solid #E2E5E8;
+    border-radius: 8px;
+    color: #17191C;
+    font-size: 0.875rem;
+    padding: 0.625rem 0.875rem;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.tm-input:focus,
+.tm-select:focus,
+.tm-textarea:focus {
+    outline: none;
+    border-color: #187A5B;
+    box-shadow: 0 0 0 3px rgba(24, 122, 91, 0.14);
+}
+
+.tm-label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #17191C;
+    margin-bottom: 0.375rem;
+}
+
+.tm-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.tm-table thead th {
+    background-color: #F8FAFC;
+    color: #777D84;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.875rem 1.25rem;
+    border-bottom: 1px solid #E2E5E8;
+    white-space: nowrap;
+}
+
+.tm-table tbody td {
+    padding: 0.95rem 1.25rem;
+    border-bottom: 1px solid #EEF0F2;
+    font-size: 0.875rem;
+    color: #17191C;
+    vertical-align: middle;
+}
+
+.tm-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.tm-table tbody tr:hover {
+    background-color: #FAFBFD;
+}
+
+.tm-drawer-backdrop {
+    background-color: rgba(23, 25, 28, 0.45);
+    backdrop-filter: blur(2px);
+}
+
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    line-height: 1;
+}
+
+.material-symbols-outlined.filled {
+    font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+.tm-action-icon-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid #E2E5E8;
+    background-color: #FFFFFF;
+    color: #777D84;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.tm-action-icon-btn .material-symbols-outlined {
+    font-size: 15px;
+    width: 15px;
+    height: 15px;
+    line-height: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}

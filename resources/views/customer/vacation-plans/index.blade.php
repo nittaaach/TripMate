@@ -173,10 +173,8 @@
         @endforelse
     </div>
 
-    @if($plans->hasPages())
-        <div class="mt-4">
-            {{ $plans->links() }}
-        </div>
-    @endif
+    <div class="mt-4">
+        {{ $plans->links() }}
+    </div>
 </div>
 @endsection

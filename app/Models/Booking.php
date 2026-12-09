@@ -46,7 +46,16 @@ class Booking extends Model
         'deposit_amount',
         'total_amount',
         'status',
+        'handover_at',
+        'returned_at',
+        'handover_by',
+        'handover_notes',
+        'odometer_start',
+        'odometer_end',
+        'fuel_level_start',
+        'fuel_level_end',
         'notes',
+        'rejection_reason',
     ];
 
     protected function casts(): array
@@ -66,6 +75,10 @@ class Booking extends Model
             'deposit_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
             'status' => BookingStatus::class,
+            'handover_at' => 'datetime',
+            'returned_at' => 'datetime',
+            'odometer_start' => 'integer',
+            'odometer_end' => 'integer',
         ];
     }
 
@@ -97,6 +110,26 @@ class Booking extends Model
     public function latestPayment(): HasOne
     {
         return $this->hasOne(Payment::class)->latestOfMany();
+    }
+
+    public function inspections(): HasMany
+    {
+        return $this->hasMany(VehicleInspection::class);
+    }
+
+    public function settlement(): HasOne
+    {
+        return $this->hasOne(RentalSettlement::class);
+    }
+
+    public function handoverStaff(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'handover_by');
+    }
+
+    public function getRentalCodeAttribute(): string
+    {
+        return 'RNT-' . ($this->created_at?->format('Y') ?? date('Y')) . '-' . str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
     }
 
     // Regional relations for Pickup

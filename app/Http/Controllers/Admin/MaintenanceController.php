@@ -18,7 +18,7 @@ class MaintenanceController extends Controller
             ->with('vehicle')
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->input('status')))
             ->latest('start_datetime')
-            ->paginate(15)
+            ->paginate($this->resolvePerPage($request, 10))
             ->withQueryString();
 
         return view('admin.maintenance.index', compact('maintenances'));

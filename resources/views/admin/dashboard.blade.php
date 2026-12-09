@@ -1,38 +1,13 @@
 @extends('layouts.admin')
 
-@section('title', 'Dashboard Operasional — TripMate Executive Mobility')
-@section('page_title', 'Ringkasan Operasional')
-@section('page_subtitle', 'Pantauan statistik armada, antrean pembayaran, dan jadwal rental aktif')
+@section('title', 'Dashboard — TripMate Automotive Admin')
+@section('page_title', 'Dashboard')
+@section('page_subtitle', 'Ringkasan operasional rental, performa pendapatan, dan ketersediaan armada')
 
 @push('styles')
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
 <style>
-    .leaflet-container {
-        z-index: 10 !important;
-        font-family: inherit;
-    }
-    .kpi-card {
-        background: var(--surface-container-lowest);
-        border: 1px solid var(--adm-border);
-        border-radius: 14px;
-        padding: 1.35rem;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-        transition: box-shadow 0.2s ease, transform 0.2s ease;
-        height: 100%;
-    }
-    .kpi-card:hover {
-        box-shadow: 0 6px 18px rgba(23, 25, 28, 0.06);
-        transform: translateY(-1px);
-    }
-    .kpi-icon-circle {
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }
+    .leaflet-container { z-index: 10 !important; font-family: inherit; }
 </style>
 @endpush
 
@@ -41,534 +16,536 @@
     $dashUser = auth()->user();
     $canSeePayments = $dashUser->hasPermission('manage_payments');
     $canSeeBookings = $dashUser->hasPermission('manage_bookings');
-@endphp
-<!-- 4 KPI Cards (Stitch Executive Grid) -->
-<div class="row g-4 mb-4">
-    <div class="col-12 col-sm-6 col-xl-3">
-        <div class="kpi-card d-flex flex-column justify-content-between">
-            <div class="d-flex align-items-center justify-content-between gap-2">
-                <span class="text-uppercase fw-bold" style="font-size: 11px; letter-spacing: 0.06em; color: var(--text-muted);">Total Armada Mobil</span>
-                <div class="kpi-icon-circle" style="background: #e8f5f1; color: var(--primary-container);">
-                    <span class="material-symbols-outlined" style="font-size: 21px;">directions_car</span>
-                </div>
-            </div>
-            <div class="mt-3">
-                <div class="fw-extrabold" style="font-family: var(--font-heading); font-size: 30px; font-weight: 800; color: var(--on-surface); line-height: 1.15;">
-                    {{ $stats['total_vehicles'] }}
-                </div>
-                <div class="mt-2 d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill fw-semibold" style="background: #dcfce7; color: #166534; font-size: 11.5px;">
-                    <span class="material-symbols-outlined" style="font-size: 14px;">check_circle</span>
-                    <span>{{ $stats['active_vehicles'] }} Unit Aktif Disewakan</span>
-                </div>
-            </div>
-        </div>
-    </div>
+    $canSeeDocs = $dashUser->hasPermission('verify_documents');
+    $canSeeVehicles = $dashUser->hasPermission('manage_vehicles');
 
-    @if($dashUser->hasPermission('manage_bookings') || $dashUser->hasPermission('manage_payments'))
-    <div class="col-12 col-sm-6 col-xl-3">
-        <div class="kpi-card d-flex flex-column justify-content-between">
-            <div class="d-flex align-items-center justify-content-between gap-2">
-                <span class="text-uppercase fw-bold" style="font-size: 11px; letter-spacing: 0.06em; color: var(--text-muted);">Menunggu Pembayaran</span>
-                <div class="kpi-icon-circle" style="background: #fef3c7; color: #d97706;">
-                    <span class="material-symbols-outlined" style="font-size: 21px;">pending_actions</span>
-                </div>
-            </div>
-            <div class="mt-3">
-                <div class="fw-extrabold" style="font-family: var(--font-heading); font-size: 30px; font-weight: 800; color: var(--on-surface); line-height: 1.15;">
-                    {{ $stats['pending_bookings'] }}
-                </div>
-                <div class="mt-2 d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill fw-semibold" style="background: #fef3c7; color: #92400e; font-size: 11.5px;">
-                    <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
-                    <span>Hold maksimal 24 jam</span>
-                </div>
-            </div>
-        </div>
-    </div>
+    $totalFleet = max(1, (int) $stats['total_vehicles']);
+    $availPct = round(($stats['available_vehicles'] / $totalFleet) * 100);
+    $rentedPct = round(($stats['rented_vehicles'] / $totalFleet) * 100);
+    $maintPct = max(0, 100 - $availPct - $rentedPct);
+@endphp
+
+<!-- 4 KPI Cards (Stitch Executive Grid) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-3">
+    @if($canSeeBookings)
+        <x-admin.kpi-card
+            label="Total Booking"
+            :value="number_format($stats['total_bookings'], 0, ',', '.')"
+            icon="calendar_month"
+            icon-bg="bg-primary-subtle text-primary"
+            :badge="$stats['active_bookings'] . ' aktif berjalan'"
+            badge-tone="emerald"
+            badge-icon="trending_up"
+        />
+        <x-admin.kpi-card
+            label="Menunggu Persetujuan"
+            :value="number_format($stats['pending_bookings'], 0, ',', '.')"
+            icon="pending_actions"
+            icon-bg="bg-badge-amber-bg text-badge-amber-text"
+            :badge="$stats['pending_bookings'] > 0 ? 'Butuh review segera' : 'Semua tertangani'"
+            badge-tone="amber"
+            badge-icon="warning"
+        />
+        <x-admin.kpi-card
+            label="Rental Berlangsung"
+            :value="number_format($stats['active_bookings'], 0, ',', '.')"
+            icon="vpn_key"
+            icon-bg="bg-badge-blue-bg text-badge-blue-text"
+            badge="Unit sedang di jalan"
+            badge-tone="blue"
+            badge-icon="directions_car"
+        />
+    @else
+        <x-admin.kpi-card
+            label="Total Armada Mobil"
+            :value="number_format($stats['total_vehicles'], 0, ',', '.')"
+            icon="directions_car"
+            icon-bg="bg-primary-subtle text-primary"
+            :badge="$stats['active_vehicles'] . ' Unit Aktif'"
+            badge-tone="emerald"
+            badge-icon="check_circle"
+        />
+        <x-admin.kpi-card
+            label="Unit Tersedia"
+            :value="number_format($stats['available_vehicles'], 0, ',', '.')"
+            icon="check_circle"
+            icon-bg="bg-badge-green-bg text-badge-green-text"
+            badge="Siap digunakan langsung"
+            badge-tone="green"
+        />
+        <x-admin.kpi-card
+            label="Dalam Perawatan"
+            :value="number_format($stats['maintenance_vehicles'], 0, ',', '.')"
+            icon="build"
+            icon-bg="bg-badge-amber-bg text-badge-amber-text"
+            badge="Servis berkala & QC"
+            badge-tone="amber"
+        />
     @endif
 
-    @if($dashUser->hasPermission('manage_payments'))
-    <div class="col-12 col-sm-6 col-xl-3">
-        <div class="kpi-card d-flex flex-column justify-content-between">
-            <div class="d-flex align-items-center justify-content-between gap-2">
-                <span class="text-uppercase fw-bold" style="font-size: 11px; letter-spacing: 0.06em; color: var(--text-muted);">Verifikasi Pembayaran</span>
-                <div class="kpi-icon-circle" style="background: #e0f2fe; color: #0284c7;">
-                    <span class="material-symbols-outlined" style="font-size: 21px;">receipt_long</span>
-                </div>
-            </div>
-            <div class="mt-3">
-                <div class="fw-extrabold" style="font-family: var(--font-heading); font-size: 30px; font-weight: 800; color: var(--on-surface); line-height: 1.15;">
-                    {{ $stats['pending_payments'] }}
-                </div>
-                <div class="mt-2 d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill fw-semibold" style="background: #e0f2fe; color: #0369a1; font-size: 11.5px;">
-                    <span class="material-symbols-outlined" style="font-size: 14px;">verified_user</span>
-                    <span>Menunggu tinjauan bukti</span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-12 col-sm-6 col-xl-3">
-        <div class="kpi-card d-flex flex-column justify-content-between">
-            <div class="d-flex align-items-center justify-content-between gap-2">
-                <span class="text-uppercase fw-bold" style="font-size: 11px; letter-spacing: 0.06em; color: var(--text-muted);">Pendapatan Terverifikasi</span>
-                <div class="kpi-icon-circle" style="background: #e8f5f1; color: var(--primary-container);">
-                    <span class="material-symbols-outlined" style="font-size: 21px;">account_balance_wallet</span>
-                </div>
-            </div>
-            <div class="mt-3">
-                <div class="fw-extrabold text-truncate" style="font-family: var(--font-heading); font-size: 24px; font-weight: 800; color: var(--primary); line-height: 1.2;">
-                    Rp {{ number_format($stats['total_revenue'], 0, ',', '.') }}
-                </div>
-                <div class="mt-2 d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill fw-semibold" style="background: #dcfce7; color: #166534; font-size: 11px;">
-                    <span class="material-symbols-outlined" style="font-size: 14px;">trending_up</span>
-                    <span>Transaksi berstatus Lunas</span>
-                </div>
-            </div>
-        </div>
-    </div>
+    @if($canSeePayments)
+        <x-admin.kpi-card
+            label="Pendapatan Terverifikasi"
+            :value="'Rp ' . number_format($stats['total_revenue'], 0, ',', '.')"
+            icon="account_balance_wallet"
+            icon-bg="bg-primary-subtle text-primary"
+            :badge="'Escrow Rp ' . number_format($stats['escrow_deposits'], 0, ',', '.')"
+            badge-tone="emerald"
+            badge-icon="verified"
+        />
+    @else
+        <x-admin.kpi-card
+            label="Destinasi Wisata"
+            :value="number_format($stats['total_destinations'], 0, ',', '.')"
+            icon="explore"
+            icon-bg="bg-badge-blue-bg text-badge-blue-text"
+            badge="Katalog aktif TripMate"
+            badge-tone="blue"
+            badge-icon="map"
+        />
     @endif
 </div>
 
-<!-- Analytics Charts Row (Stitch Executive Visuals) -->
-<div class="row g-4 mb-4">
-    <div class="col-lg-8">
-        <div class="adm-card p-4 h-100">
-            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
-                <div class="d-flex align-items-center gap-2">
-                    <div class="rounded-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; background: var(--primary-soft); color: var(--primary-container);">
-                        <span class="material-symbols-outlined" style="font-size: 20px;">monitoring</span>
-                    </div>
-                    <div>
-                        <h6 class="fw-bold mb-0" style="font-family: var(--font-heading); font-size: 16px; color: var(--on-surface);">
-                            @if($canSeeBookings && $canSeePayments)
-                                Tren Booking &amp; Pendapatan (6 Bulan Terakhir)
-                            @elseif($canSeePayments)
-                                Tren Pendapatan Terverifikasi (6 Bulan Terakhir)
-                            @elseif($canSeeBookings)
-                                Tren Jumlah Booking (6 Bulan Terakhir)
-                            @else
-                                Distribusi Kategori Armada Kendaraan
-                            @endif
-                        </h6>
-                        <p class="mb-0" style="font-size: 12.5px; color: var(--text-muted);">
-                            @if($canSeeBookings && $canSeePayments)
-                                Perbandingan volume reservasi dan pemasukan lunas bulanan
-                            @elseif($canSeePayments)
-                                Total pembayaran terverifikasi (Lunas) per bulan
-                            @elseif($canSeeBookings)
-                                Jumlah pesanan masuk dalam 6 bulan terakhir
-                            @else
-                                Sebaran jumlah unit kendaraan per kategori armada
-                            @endif
-                        </p>
-                    </div>
+<!-- Main Asymmetric Content Grid (8 / 4 Columns) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+    <!-- Left Column (8 Cols): Revenue/Fleet Chart + Booking Terbaru -->
+    <div class="lg:col-span-8 space-y-3">
+        <!-- Chart Card -->
+        <section class="tm-card p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <div>
+                    <h2 class="font-headline font-bold text-lg text-text-primary">
+                        {{ $canSeePayments ? 'Tren Pendapatan Rental' : 'Distribusi Kategori Armada Kendaraan' }}
+                    </h2>
+                    <p class="text-xs text-text-secondary mt-0.5">
+                        {{ $canSeePayments ? 'Performa finansial bersih operasional sewa & perbandingan deposit escrow' : 'Jumlah unit aktif berdasarkan kategori kendaraan TripMate' }}
+                    </p>
                 </div>
-                <span class="adm-pill" style="background: var(--primary-soft); color: var(--primary); font-size: 11.5px;">
-                    @if($canSeeBookings || $canSeePayments)
-                        6 Bulan Terakhir
-                    @else
-                        {{ $stats['total_vehicles'] }} Total Unit
-                    @endif
-                </span>
+
+                @if($canSeePayments)
+                    <div class="inline-flex items-center p-1 rounded-lg bg-app-bg border border-card-border self-start sm:self-auto">
+                        <button type="button" id="btnTrendWeekly" onclick="switchRevenuePeriod('weekly')"
+                                class="px-3 py-1.5 rounded-md text-xs font-semibold text-text-secondary hover:text-text-primary transition-colors">
+                            Mingguan
+                        </button>
+                        <button type="button" id="btnTrendMonthly" onclick="switchRevenuePeriod('monthly')"
+                                class="px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-primary shadow-xs border border-card-border transition-colors">
+                            Bulanan
+                        </button>
+                    </div>
+                @endif
             </div>
-            <div style="position: relative; height: 270px; width: 100%;">
+
+            @if($canSeePayments)
+                <div class="flex flex-wrap items-baseline gap-3 mb-4">
+                    <span class="font-headline font-extrabold text-2xl text-text-primary">
+                        Rp {{ number_format($stats['total_revenue'], 0, ',', '.') }}
+                    </span>
+                    <span class="text-xs text-text-secondary">Akumulasi Terverifikasi</span>
+                    <x-admin.status-badge tone="emerald" icon="trending_up">6 Periode Terakhir</x-admin.status-badge>
+                </div>
+            @endif
+
+            <div class="h-[270px] w-full">
                 <canvas id="dashboardPrimaryChart"></canvas>
             </div>
-        </div>
-    </div>
 
-    <div class="col-lg-4">
-        <div class="adm-card p-4 h-100 d-flex flex-column justify-content-between">
-            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
-                <div class="d-flex align-items-center gap-2">
-                    <div class="rounded-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; background: var(--primary-soft); color: var(--primary-container);">
-                        <span class="material-symbols-outlined" style="font-size: 20px;">donut_large</span>
-                    </div>
-                    <div>
-                        <h6 class="fw-bold mb-0" style="font-family: var(--font-heading); font-size: 16px; color: var(--on-surface);">
-                            {{ $canSeeBookings ? 'Status Booking' : 'Status Armada' }}
-                        </h6>
-                        <p class="mb-0" style="font-size: 12px; color: var(--text-muted);">
-                            {{ $canSeeBookings ? 'Komposisi seluruh transaksi sewa' : 'Ketersediaan seluruh unit mobil' }}
-                        </p>
-                    </div>
-                </div>
+            <div class="mt-4 pt-3.5 border-t border-card-border flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-text-secondary">
+                <span>*Data diperbarui secara otomatis dari transaksi sistem operasional TripMate.</span>
+                @if($canSeePayments && Route::has('admin.reports.index'))
+                    <a href="{{ route('admin.reports.index') }}" class="font-semibold text-primary hover:underline inline-flex items-center gap-1">
+                        Lihat Laporan Lengkap
+                        <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+                    </a>
+                @endif
             </div>
-            <div style="position: relative; height: 220px; width: 100%;">
-                <canvas id="dashboardDistributionChart"></canvas>
-            </div>
-            <div class="mt-3 pt-2 border-top d-flex align-items-center justify-content-between" style="border-color: var(--adm-border) !important; font-size: 12px; color: var(--text-muted);">
-                <span>{{ $canSeeBookings ? 'Total Semua Booking' : 'Total Unit Terdaftar' }}</span>
-                <strong style="color: var(--on-surface); font-family: var(--font-heading); font-size: 14px;">
-                    {{ $canSeeBookings ? array_sum($bookingStatusChart['counts']) : array_sum($vehicleStatusChart['counts']) }}
-                </strong>
-            </div>
-        </div>
-    </div>
-</div>
+        </section>
 
-<!-- Operational Monitoring Map -->
-<div class="adm-card p-4 mb-4">
-    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
-        <div class="d-flex align-items-center gap-2">
-            <div class="rounded-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; background: var(--primary-soft); color: var(--primary-container);">
-                <span class="material-symbols-outlined" style="font-size: 20px;">map</span>
-            </div>
-            <div>
-                <h6 class="fw-bold mb-0" style="font-family: var(--font-heading); font-size: 16px; color: var(--on-surface);">Peta Monitoring Titik Serah Terima Booking Aktif</h6>
-                <p class="mb-0" style="font-size: 12.5px; color: var(--text-muted);">Pemantauan lokasi penjemputan armada yang sedang pending, confirmed, atau ongoing</p>
-            </div>
-        </div>
-        <div class="d-flex align-items-center gap-3" style="font-size: 12px; color: var(--text-muted); font-weight: 600;">
-            <span class="d-inline-flex align-items-center gap-1">
-                <span style="width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; display: inline-block;"></span> Pending
-            </span>
-            <span class="d-inline-flex align-items-center gap-1">
-                <span style="width: 9px; height: 9px; border-radius: 50%; background: #0284c7; display: inline-block;"></span> Confirmed
-            </span>
-            <span class="d-inline-flex align-items-center gap-1">
-                <span style="width: 9px; height: 9px; border-radius: 50%; background: var(--primary-container); display: inline-block;"></span> Ongoing
-            </span>
-        </div>
-    </div>
-    <div id="admin-monitoring-map" style="height: 320px; width: 100%; border-radius: 12px; border: 1px solid var(--adm-border);"></div>
-</div>
-
-<!-- Pending Payments & Recent Bookings -->
-@if($dashUser->hasPermission('manage_payments') || $dashUser->hasPermission('manage_bookings'))
-<div class="row g-4">
-    <!-- Pending Payments Queue -->
-    @if($dashUser->hasPermission('manage_payments'))
-    <div class="{{ $dashUser->hasPermission('manage_bookings') ? 'col-lg-6' : 'col-12' }}">
-        <div class="adm-card h-100 p-4">
-            <div class="d-flex align-items-center justify-content-between mb-3 pb-3 border-bottom" style="border-color: var(--adm-border) !important;">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="material-symbols-outlined" style="color: var(--primary-container); font-size: 20px;">payments</span>
-                    <h6 class="fw-bold mb-0" style="font-family: var(--font-heading); font-size: 16px;">Perlu Verifikasi Pembayaran</h6>
-                </div>
-                <a href="{{ route('admin.payments.index') }}" class="text-decoration-none d-inline-flex align-items-center gap-1 fw-semibold" style="font-size: 12.5px; color: var(--primary-container);">
-                    <span>Semua</span>
-                    <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span>
-                </a>
-            </div>
-
-            @forelse($pendingPayments as $p)
-                <div class="d-flex align-items-center justify-content-between gap-3 py-3 border-bottom" style="border-color: rgba(226, 229, 232, 0.65) !important; font-size: 13px;">
-                    <div class="min-w-0 flex-grow-1">
-                        <strong class="d-block font-monospace" style="color: var(--primary); font-size: 13px;">{{ $p->booking->booking_code }}</strong>
-                        <span class="d-block text-truncate" style="color: var(--on-surface-variant);">{{ $p->booking->user->name }} &bull; {{ $p->booking->vehicle->brand }} {{ $p->booking->vehicle->model }}</span>
-                        <span class="d-block fw-bold mt-1" style="font-family: var(--font-heading); color: var(--on-surface); white-space: nowrap;">
-                            Rp {{ number_format((float) $p->amount, 0, ',', '.') }}
+        <!-- Booking Terbaru Table -->
+        @if($canSeeBookings)
+            <section class="tm-card overflow-hidden">
+                <div class="px-6 py-4 border-b border-card-border flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <h2 class="font-headline font-bold text-base text-text-primary">Booking Terbaru</h2>
+                        <span class="px-2.5 py-0.5 rounded-full bg-app-bg border border-card-border text-[11px] font-semibold text-text-secondary">
+                            Total {{ $recentBookings->total() }} Transaksi
                         </span>
                     </div>
-                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                        @if($p->proof_path)
-                            <a href="{{ asset('storage/' . $p->proof_path) }}" target="_blank" class="adm-btn-ghost" style="padding: 6px 12px; font-size: 12px;">
-                                Bukti
-                            </a>
-                        @endif
-                        <form action="{{ route('admin.payments.verify', $p) }}" method="POST" class="m-0">
-                            @csrf
-                            @method('PATCH')
-                            <button type="submit" class="adm-btn-primary" style="padding: 6px 12px; font-size: 12px;">
-                                Verifikasi
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            @empty
-                <div class="text-center py-5" style="color: var(--text-muted); font-size: 13px;">
-                    <span class="material-symbols-outlined d-block mb-1" style="font-size: 32px; color: var(--outline);">verified</span>
-                    Tidak ada pembayaran yang menunggu verifikasi.
-                </div>
-            @endforelse
-        </div>
-    </div>
-    @endif
-
-    <!-- Recent Bookings -->
-    @if($dashUser->hasPermission('manage_bookings'))
-    <div class="{{ $dashUser->hasPermission('manage_payments') ? 'col-lg-6' : 'col-12' }}">
-        <div class="adm-card h-100 p-4">
-            <div class="d-flex align-items-center justify-content-between mb-3 pb-3 border-bottom" style="border-color: var(--adm-border) !important;">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="material-symbols-outlined" style="color: var(--primary-container); font-size: 20px;">calendar_month</span>
-                    <h6 class="fw-bold mb-0" style="font-family: var(--font-heading); font-size: 16px;">Booking Terbaru</h6>
-                </div>
-                <a href="{{ route('admin.bookings.index') }}" class="text-decoration-none d-inline-flex align-items-center gap-1 fw-semibold" style="font-size: 12.5px; color: var(--primary-container);">
-                    <span>Lihat Semua</span>
-                    <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span>
-                </a>
-            </div>
-
-            @forelse($recentBookings as $b)
-                <div class="d-flex align-items-center justify-content-between gap-3 py-3 border-bottom" style="border-color: rgba(226, 229, 232, 0.65) !important; font-size: 13px;">
-                    <div class="min-w-0 flex-grow-1">
-                        <div class="d-flex align-items-center gap-2 mb-1">
-                            <strong class="font-monospace" style="color: var(--on-surface);">{{ $b->booking_code }}</strong>
-                            @php
-                                $badgeStyle = match($b->status->value) {
-                                    'confirmed' => 'background: #dcfce7; color: #166534;',
-                                    'pending'   => 'background: #fef3c7; color: #92400e;',
-                                    'ongoing'   => 'background: #e0f2fe; color: #0369a1;',
-                                    'completed' => 'background: #d1fae5; color: #065f46;',
-                                    'cancelled' => 'background: #fee2e2; color: #991b1b;',
-                                    default     => 'background: #f1f5f9; color: #475569;',
-                                };
-                            @endphp
-                            <span class="adm-pill" style="{{ $badgeStyle }} font-size: 11px;">
-                                {{ $b->status->label() }}
-                            </span>
-                        </div>
-                        <span class="d-block text-truncate" style="color: var(--on-surface-variant);">{{ $b->user->name }} &bull; {{ $b->vehicle->brand }} {{ $b->vehicle->model }}</span>
-                        <span class="d-block" style="color: var(--text-muted); font-size: 11.5px; white-space: nowrap;">
-                            {{ $b->pickup_datetime->format('d M, H:i') }} – {{ $b->return_datetime->format('d M Y, H:i') }}
-                        </span>
-                    </div>
-                    <a href="{{ route('admin.bookings.show', $b) }}" class="adm-btn-ghost flex-shrink-0" style="padding: 6px 12px; font-size: 12px;">
-                        Detail
+                    <a href="{{ route('admin.bookings.index') }}" class="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1">
+                        Lihat Semua
+                        <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
                     </a>
                 </div>
-            @empty
-                <div class="text-center py-5" style="color: var(--text-muted); font-size: 13px;">
-                    <span class="material-symbols-outlined d-block mb-1" style="font-size: 32px; color: var(--outline);">event_busy</span>
-                    Belum ada transaksi booking.
-                </div>
-            @endforelse
-        </div>
+
+                @if($recentBookings->isEmpty())
+                    <x-admin.empty-state icon="calendar_month" title="Belum ada booking masuk" description="Reservasi pelanggan terbaru akan tampil di sini secara otomatis." />
+                @else
+                    <div class="overflow-x-auto overflow-y-auto max-h-[455px]">
+                        <table class="tm-table">
+                            <thead class="sticky top-0 z-10">
+                                <tr>
+                                    <th>ID Booking</th>
+                                    <th>Customer</th>
+                                    <th class="min-w-[175px]">Kendaraan</th>
+                                    <th>Tanggal Sewa</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($recentBookings as $booking)
+                                    @php
+                                        $tone = match($booking->status->value) {
+                                            'pending' => 'amber',
+                                            'confirmed' => 'blue',
+                                            'ongoing' => 'emerald',
+                                            'completed' => 'green',
+                                            default => 'red',
+                                        };
+                                        $actionLabel = match($booking->status->value) {
+                                            'pending' => 'Review',
+                                            'ongoing' => 'Pantau',
+                                            default => 'Detail',
+                                        };
+                                    @endphp
+                                    <tr>
+                                        <td class="font-mono font-bold text-xs text-text-primary whitespace-nowrap">
+                                            {{ $booking->booking_code }}
+                                        </td>
+                                        <td>
+                                            <div class="font-semibold text-text-primary">{{ $booking->user->name ?? '-' }}</div>
+                                            <div class="text-[11px] text-text-secondary">{{ $booking->user->email ?? '' }}</div>
+                                        </td>
+                                        <td>
+                                            <div class="font-medium text-text-primary">{{ $booking->vehicle?->brand }} {{ $booking->vehicle?->model }}</div>
+                                            <div class="text-[11px] text-text-secondary">{{ $booking->vehicle?->license_plate ?: $booking->vehicle?->vehicle_code }}</div>
+                                        </td>
+                                        <td class="text-xs text-text-secondary whitespace-nowrap">
+                                            {{ $booking->pickup_datetime?->translatedFormat('d M') }} – {{ $booking->return_datetime?->translatedFormat('d M Y') }}
+                                        </td>
+                                        <td>
+                                            <x-admin.status-badge :tone="$tone">{{ $booking->status->label() }}</x-admin.status-badge>
+                                        </td>
+                                        <td class="text-right">
+                                            @if($actionLabel === 'Detail')
+                                                <a href="{{ route('admin.bookings.show', $booking) }}"
+                                                   class="tm-action-icon-btn hover:bg-app-bg hover:text-text-primary" title="Lihat Detail">
+                                                    <span class="material-symbols-outlined">visibility</span>
+                                                </a>
+                                            @else
+                                                <a href="{{ route('admin.bookings.show', $booking) }}"
+                                                   class="{{ $booking->status->value === 'pending' ? 'tm-btn-primary py-1.5 px-3 text-xs' : 'tm-btn-secondary py-1.5 px-3 text-xs' }}">
+                                                    {{ $actionLabel }}
+                                                </a>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="px-6 py-3 border-t border-card-border bg-[#FAFBFD] flex flex-wrap items-center justify-between gap-3 text-xs text-text-secondary">
+                        <span>Menampilkan {{ $recentBookings->firstItem() ?? 0 }}–{{ $recentBookings->lastItem() ?? 0 }} dari {{ $recentBookings->total() }} booking</span>
+                        <div>{{ $recentBookings->onEachSide(1)->links() }}</div>
+                    </div>
+                @endif
+            </section>
+        @endif
     </div>
-    @endif
+
+    <!-- Right Column (4 Cols): Perlu Tindakan + Ketersediaan Armada + Distribution Chart -->
+    <div class="lg:col-span-4 space-y-3">
+        <!-- Perlu Tindakan -->
+        <section class="tm-card p-5">
+            <div class="flex items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[20px] text-warning">notifications_active</span>
+                    <h2 class="font-headline font-bold text-base text-text-primary">Perlu Tindakan</h2>
+                </div>
+                <x-admin.status-badge tone="amber">{{ $stats['total_action_tasks'] }} Tugas</x-admin.status-badge>
+            </div>
+
+            <div class="space-y-3">
+                @if($canSeeBookings)
+                    <div class="p-3.5 rounded-xl border border-card-border bg-[#FAFBFD] flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-danger">
+                                <span class="w-1.5 h-1.5 rounded-full bg-danger"></span>
+                                Urgensi Tinggi
+                            </div>
+                            <div class="font-semibold text-sm text-text-primary truncate mt-0.5">Booking Menunggu</div>
+                            <div class="text-xs text-text-secondary">{{ $stats['pending_bookings'] }} reservasi butuh konfirmasi</div>
+                        </div>
+                        <a href="{{ route('admin.bookings.index', ['status' => 'pending']) }}" class="tm-btn-primary py-1.5 px-3 text-xs shrink-0">
+                            Tinjau
+                        </a>
+                    </div>
+                @endif
+
+                @if($canSeeDocs && Route::has('admin.documents.index'))
+                    <div class="p-3.5 rounded-xl border border-card-border bg-[#FAFBFD] flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-warning">
+                                <span class="w-1.5 h-1.5 rounded-full bg-warning"></span>
+                                Dokumen Tertunda
+                            </div>
+                            <div class="font-semibold text-sm text-text-primary truncate mt-0.5">Verifikasi KTP / SIM</div>
+                            <div class="text-xs text-text-secondary">{{ $stats['pending_documents'] }} berkas pelanggan menunggu</div>
+                        </div>
+                        <a href="{{ route('admin.documents.index', ['status' => 'pending']) }}" class="tm-btn-secondary py-1.5 px-3 text-xs shrink-0">
+                            Verifikasi
+                        </a>
+                    </div>
+                @endif
+
+                @if($canSeePayments)
+                    <div class="p-3.5 rounded-xl border border-card-border bg-[#FAFBFD] flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-badge-blue-text">
+                                <span class="w-1.5 h-1.5 rounded-full bg-badge-blue-text"></span>
+                                Rekonsiliasi Manual
+                            </div>
+                            <div class="font-semibold text-sm text-text-primary truncate mt-0.5">Pembayaran Menunggu</div>
+                            <div class="text-xs text-text-secondary">{{ $stats['pending_payments'] }} transaksi butuh pencocokan</div>
+                        </div>
+                        <a href="{{ route('admin.payments.index', ['status' => 'pending']) }}" class="tm-btn-secondary py-1.5 px-3 text-xs shrink-0">
+                            Cek Mutasi
+                        </a>
+                    </div>
+                @endif
+            </div>
+        </section>
+
+        <!-- Ketersediaan Armada -->
+        <section class="tm-card p-5">
+            <div class="flex items-center justify-between gap-2 mb-4">
+                <h2 class="font-headline font-bold text-base text-text-primary">Ketersediaan Armada</h2>
+                <span class="px-2.5 py-1 rounded-lg bg-app-bg border border-card-border text-xs font-bold text-text-primary">
+                    {{ $stats['total_vehicles'] }} Unit Total
+                </span>
+            </div>
+
+            <!-- 3-color stacked progress bar -->
+            <div class="h-2.5 w-full rounded-full bg-app-bg overflow-hidden flex gap-0.5 mb-4">
+                <div class="bg-primary h-full" style="width: {{ $availPct }}%"></div>
+                <div class="bg-[#0284C7] h-full" style="width: {{ $rentedPct }}%"></div>
+                <div class="bg-[#F59E0B] h-full" style="width: {{ $maintPct }}%"></div>
+            </div>
+
+            <div class="space-y-2.5">
+                <div class="p-3 rounded-xl bg-app-bg/60 border border-card-border/70 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+                        <div>
+                            <div class="text-xs font-bold text-text-primary">Tersedia</div>
+                            <div class="text-[11px] text-text-secondary">Siap digunakan langsung</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs font-bold text-text-primary">{{ $stats['available_vehicles'] }} Unit</div>
+                        <div class="text-[11px] text-text-secondary">{{ $availPct }}%</div>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-app-bg/60 border border-card-border/70 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#0284C7]"></span>
+                        <div>
+                            <div class="text-xs font-bold text-text-primary">Sedang Disewa</div>
+                            <div class="text-[11px] text-text-secondary">Unit aktif di jalan</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs font-bold text-text-primary">{{ $stats['rented_vehicles'] }} Unit</div>
+                        <div class="text-[11px] text-text-secondary">{{ $rentedPct }}%</div>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-app-bg/60 border border-card-border/70 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span>
+                        <div>
+                            <div class="text-xs font-bold text-text-primary">Dalam Perawatan / Inspeksi</div>
+                            <div class="text-[11px] text-text-secondary">Servis berkala &amp; QC</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs font-bold text-text-primary">{{ $stats['maintenance_vehicles'] }} Unit</div>
+                        <div class="text-[11px] text-text-secondary">{{ $maintPct }}%</div>
+                    </div>
+                </div>
+            </div>
+
+            @if($canSeeVehicles)
+                <a href="{{ route('admin.vehicles.index') }}" class="tm-btn-secondary w-full mt-4 text-xs">
+                    Kelola Armada
+                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                </a>
+            @endif
+        </section>
+
+        <!-- Distribution Doughnut Card (Status Booking / Status Armada) -->
+        <section class="tm-card p-5">
+            <h2 class="font-headline font-bold text-base text-text-primary mb-1">
+                {{ $canSeeBookings ? 'Status Booking' : 'Status Armada' }}
+            </h2>
+            <p class="text-xs text-text-secondary mb-4">Distribusi status operasional saat ini</p>
+            <div class="h-[200px] w-full flex items-center justify-center">
+                <canvas id="dashboardDistributionChart"></canvas>
+            </div>
+        </section>
+    </div>
 </div>
+
+<!-- Operational Monitoring Map (Leaflet) -->
+@if($canSeeBookings)
+<section class="tm-card p-5 mt-3">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+            <h2 class="font-headline font-bold text-base text-text-primary">Peta Monitoring Titik Serah Terima Booking Aktif</h2>
+            <p class="text-xs text-text-secondary">Lokasi penjemputan booking berstatus menunggu, terkonfirmasi, dan sedang berlangsung</p>
+        </div>
+        <x-admin.status-badge tone="emerald" icon="pin_drop">{{ count($activeMapBookings) }} Titik Aktif</x-admin.status-badge>
+    </div>
+    <div id="admin-monitoring-map" class="w-full h-[320px] rounded-xl border border-card-border overflow-hidden"></div>
+</section>
 @endif
 @endsection
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    // ── Dashboard Analytics Charts ─────────────────────────────
-    if (typeof Chart !== 'undefined') {
-        Chart.defaults.font.family = "'Inter', system-ui, -apple-system, sans-serif";
-        Chart.defaults.color = '#64748b';
+    const canSeePayments = @json($canSeePayments);
+    const canSeeBookings = @json($canSeeBookings);
+    const monthlyTrend = @json($monthlyTrendChart);
+    const weeklyTrend = @json($weeklyTrendChart);
+    const vehicleCategoryChart = @json($vehicleCategoryChart);
+    const bookingStatusChart = @json($bookingStatusChart);
+    const vehicleStatusChart = @json($vehicleStatusChart);
 
-        const canSeeBookings = @json($canSeeBookings);
-        const canSeePayments = @json($canSeePayments);
+    let primaryChartInstance = null;
 
-        const primaryCtx = document.getElementById('dashboardPrimaryChart');
-        if (primaryCtx) {
-            const labels = @json($canSeeBookings || $canSeePayments ? $monthlyTrendChart['labels'] : $vehicleCategoryChart['labels']);
-            const bookingSeries = @json($canSeeBookings ? $monthlyTrendChart['bookings'] : []);
-            const revenueSeries = @json($canSeePayments ? $monthlyTrendChart['revenue'] : []);
-            const categorySeries = @json(!($canSeeBookings || $canSeePayments) ? $vehicleCategoryChart['counts'] : []);
-
-            const datasets = [];
-            const scales = {
-                x: {
-                    grid: { display: false },
-                    ticks: { font: { size: 12, weight: '500' } }
-                }
-            };
-
-            if (canSeeBookings && canSeePayments) {
-                datasets.push({
-                    type: 'line',
-                    label: 'Jumlah Booking',
-                    data: bookingSeries,
-                    borderColor: '#187a5b',
-                    backgroundColor: 'rgba(24, 122, 91, 0.12)',
-                    borderWidth: 2.5,
-                    tension: 0.35,
-                    fill: true,
-                    pointBackgroundColor: '#006045',
-                    pointRadius: 4,
-                    yAxisID: 'yBookings'
-                });
-                datasets.push({
-                    type: 'line',
-                    label: 'Pendapatan Lunas (Rp)',
-                    data: revenueSeries,
-                    borderColor: '#f59e0b',
-                    backgroundColor: 'rgba(245, 158, 11, 0.12)',
-                    borderWidth: 2.5,
-                    tension: 0.35,
-                    fill: true,
-                    pointBackgroundColor: '#f59e0b',
-                    pointRadius: 4,
-                    yAxisID: 'yRevenue'
-                });
-                scales.yBookings = {
-                    type: 'linear',
-                    position: 'left',
-                    beginAtZero: true,
-                    ticks: { precision: 0 },
-                    grid: { color: 'rgba(226, 229, 232, 0.65)' },
-                    title: { display: true, text: 'Booking', font: { size: 11 } }
-                };
-                scales.yRevenue = {
-                    type: 'linear',
-                    position: 'right',
-                    beginAtZero: true,
-                    grid: { drawOnChartArea: false },
-                    ticks: {
-                        callback: function (val) {
-                            return 'Rp ' + new Intl.NumberFormat('id-ID').format(val);
+    const primaryCtx = document.getElementById('dashboardPrimaryChart');
+    if (primaryCtx) {
+        if (canSeePayments) {
+            primaryChartInstance = new Chart(primaryCtx, {
+                type: 'bar',
+                data: {
+                    labels: monthlyTrend.labels,
+                    datasets: [
+                        {
+                            label: 'Pendapatan Sewa Unit',
+                            data: monthlyTrend.revenue,
+                            backgroundColor: '#187A5B',
+                            borderRadius: 6,
+                            barPercentage: 0.65,
+                        },
+                        {
+                            label: 'Escrow Terproteksi (Deposit)',
+                            data: monthlyTrend.escrow,
+                            backgroundColor: '#CBD5E1',
+                            borderRadius: 6,
+                            barPercentage: 0.65,
                         }
-                    }
-                };
-            } else if (canSeePayments) {
-                datasets.push({
-                    type: 'line',
-                    label: 'Pendapatan Lunas (Rp)',
-                    data: revenueSeries,
-                    borderColor: '#187a5b',
-                    backgroundColor: 'rgba(24, 122, 91, 0.14)',
-                    borderWidth: 2.5,
-                    tension: 0.35,
-                    fill: true,
-                    pointBackgroundColor: '#006045',
-                    pointRadius: 4
-                });
-                scales.y = {
-                    beginAtZero: true,
-                    grid: { color: 'rgba(226, 229, 232, 0.65)' },
-                    ticks: {
-                        callback: function (val) {
-                            return 'Rp ' + new Intl.NumberFormat('id-ID').format(val);
-                        }
-                    }
-                };
-            } else if (canSeeBookings) {
-                datasets.push({
-                    type: 'line',
-                    label: 'Jumlah Booking',
-                    data: bookingSeries,
-                    borderColor: '#187a5b',
-                    backgroundColor: 'rgba(24, 122, 91, 0.14)',
-                    borderWidth: 2.5,
-                    tension: 0.35,
-                    fill: true,
-                    pointBackgroundColor: '#006045',
-                    pointRadius: 4
-                });
-                scales.y = {
-                    beginAtZero: true,
-                    ticks: { precision: 0 },
-                    grid: { color: 'rgba(226, 229, 232, 0.65)' }
-                };
-            } else {
-                datasets.push({
-                    type: 'line',
-                    label: 'Jumlah Unit',
-                    data: categorySeries,
-                    borderColor: '#187a5b',
-                    backgroundColor: 'rgba(24, 122, 91, 0.14)',
-                    borderWidth: 2.5,
-                    tension: 0.35,
-                    fill: true,
-                    pointBackgroundColor: '#006045',
-                    pointRadius: 4
-                });
-                scales.y = {
-                    beginAtZero: true,
-                    ticks: { precision: 0 },
-                    grid: { color: 'rgba(226, 229, 232, 0.65)' }
-                };
-            }
-
-            new Chart(primaryCtx, {
-                type: 'line',
-                data: { labels: labels, datasets: datasets },
+                    ]
+                },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    interaction: { mode: 'index', intersect: false },
                     plugins: {
-                        legend: {
-                            position: 'top',
-                            align: 'end',
-                            labels: { usePointStyle: true, boxWidth: 8, font: { size: 12, weight: '600' } }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function (ctx) {
-                                    if (ctx.dataset.label && ctx.dataset.label.includes('Pendapatan')) {
-                                        return ctx.dataset.label + ': Rp ' + new Intl.NumberFormat('id-ID').format(ctx.parsed.y);
-                                    }
-                                    return ctx.dataset.label + ': ' + ctx.parsed.y;
-                                }
-                            }
-                        }
+                        legend: { position: 'top', align: 'start', labels: { usePointStyle: true, boxWidth: 8, font: { size: 12 } } }
                     },
-                    scales: scales
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#EEF0F2' },
+                            ticks: {
+                                callback: (v) => 'Rp ' + (v >= 1000000 ? (v / 1000000).toFixed(1) + 'jt' : v.toLocaleString('id-ID'))
+                            }
+                        },
+                        x: { grid: { display: false } }
+                    }
                 }
             });
-        }
-
-        const distCtx = document.getElementById('dashboardDistributionChart');
-        if (distCtx) {
-            const distData = @json($canSeeBookings ? $bookingStatusChart : $vehicleStatusChart);
-            new Chart(distCtx, {
-                type: 'doughnut',
+        } else {
+            primaryChartInstance = new Chart(primaryCtx, {
+                type: 'bar',
                 data: {
-                    labels: distData.labels,
+                    labels: vehicleCategoryChart.labels,
                     datasets: [{
-                        data: distData.counts,
-                        backgroundColor: distData.colors,
-                        borderWidth: 2,
-                        borderColor: '#ffffff',
-                        hoverOffset: 4
+                        label: 'Jumlah Unit',
+                        data: vehicleCategoryChart.counts,
+                        backgroundColor: '#187A5B',
+                        borderRadius: 6,
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    cutout: '66%',
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: { usePointStyle: true, padding: 12, boxWidth: 8, font: { size: 11.5, weight: '500' } }
-                        }
-                    }
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#EEF0F2' } }, x: { grid: { display: false } } }
                 }
             });
         }
     }
 
-    // ── Operational Monitoring Map ─────────────────────────────
-    const monitoringMap = L.map('admin-monitoring-map').setView([-7.7956, 110.3695], 9);
+    window.switchRevenuePeriod = function (period) {
+        if (!primaryChartInstance || !canSeePayments) return;
+        const src = period === 'weekly' ? weeklyTrend : monthlyTrend;
+        primaryChartInstance.data.labels = src.labels;
+        primaryChartInstance.data.datasets[0].data = src.revenue;
+        primaryChartInstance.data.datasets[1].data = src.escrow;
+        primaryChartInstance.update();
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '© OpenStreetMap'
-    }).addTo(monitoringMap);
+        const btnW = document.getElementById('btnTrendWeekly');
+        const btnM = document.getElementById('btnTrendMonthly');
+        if (period === 'weekly') {
+            btnW.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-primary shadow-xs border border-card-border transition-colors';
+            btnM.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-text-secondary hover:text-text-primary transition-colors';
+        } else {
+            btnM.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-primary shadow-xs border border-card-border transition-colors';
+            btnW.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-text-secondary hover:text-text-primary transition-colors';
+        }
+    };
 
-    const bounds = [];
-    const bookings = @json($activeMapBookings);
-
-    if (bookings && bookings.length > 0) {
-        bookings.forEach(function (b) {
-            if (b.lat && b.lng) {
-                const marker = L.marker([b.lat, b.lng]).addTo(monitoringMap);
-                marker.bindPopup(`
-                    <div style="font-family: inherit; font-size: 12px; min-width: 180px;">
-                        <strong style="font-family: monospace; color: #006045;">${b.code}</strong>
-                        <div style="font-weight: 700; color: #161c22; margin-top: 2px;">${b.vehicle}</div>
-                        <div style="color: #5d5e62; font-size: 11px;">Customer: ${b.customer}</div>
-                        <div style="color: #3e4943; font-size: 11px; margin-top: 4px;">📍 ${b.address}</div>
-                        <div style="margin-top: 6px;">
-                            <a href="${b.url}" style="color: #187a5b; font-weight: 600; text-decoration: underline;">Buka Detail Booking →</a>
-                        </div>
-                    </div>
-                `);
-                bounds.push([b.lat, b.lng]);
+    const distCtx = document.getElementById('dashboardDistributionChart');
+    if (distCtx) {
+        const src = canSeeBookings ? bookingStatusChart : vehicleStatusChart;
+        new Chart(distCtx, {
+            type: 'doughnut',
+            data: {
+                labels: src.labels,
+                datasets: [{
+                    data: src.counts,
+                    backgroundColor: src.colors,
+                    borderWidth: 2,
+                    borderColor: '#ffffff',
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '66%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } }
+                }
             }
         });
-
-        if (bounds.length > 0) {
-            monitoringMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
-        }
     }
-});
+
+    const mapEl = document.getElementById('admin-monitoring-map');
+    if (mapEl && typeof L !== 'undefined') {
+        const points = @json($activeMapBookings);
+        const center = points.length ? [points[0].lat, points[0].lng] : [-6.2088, 106.8456];
+        const map = L.map('admin-monitoring-map').setView(center, points.length ? 11 : 10);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+        points.forEach(p => {
+            L.marker([p.lat, p.lng]).addTo(map)
+                .bindPopup(`<strong>${p.code}</strong><br>${p.customer} — ${p.vehicle}<br><span style="color:#187A5B">${p.status}</span><br><a href="${p.url}">Lihat Detail</a>`);
+        });
+    }
 </script>
 @endpush

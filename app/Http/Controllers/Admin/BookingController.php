@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\BookingStatus;
 use App\Http\Controllers\Controller;
+use App\Models\AdminActivityLog;
 use App\Models\Booking;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,16 +17,27 @@ class BookingController extends Controller
         $bookings = Booking::query()
             ->with(['user', 'vehicle', 'latestPayment'])
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->input('status')))
+            ->when($request->filled('date'), fn ($q) => $q->whereDate('pickup_datetime', $request->input('date')))
             ->when($request->filled('search'), function ($q) use ($request) {
                 $search = $request->input('search');
-                $q->where('booking_code', 'like', "%{$search}%")
-                  ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"));
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('booking_code', 'like', "%{$search}%")
+                        ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"))
+                        ->orWhereHas('vehicle', fn ($v) => $v->where('brand', 'like', "%{$search}%")->orWhere('model', 'like', "%{$search}%"));
+                });
             })
             ->latest()
-            ->paginate(15)
+            ->paginate($this->resolvePerPage($request, 10))
             ->withQueryString();
 
-        return view('admin.bookings.index', compact('bookings'));
+        $summary = [
+            'total' => Booking::count(),
+            'pending' => Booking::where('status', BookingStatus::Pending)->count(),
+            'confirmed' => Booking::where('status', BookingStatus::Confirmed)->count(),
+            'ongoing' => Booking::where('status', BookingStatus::Ongoing)->count(),
+        ];
+
+        return view('admin.bookings.index', compact('bookings', 'summary'));
     }
 
     public function show(Booking $booking): View
@@ -36,6 +48,8 @@ class BookingController extends Controller
             'payments',
             'vacationPlan.destination',
             'review',
+            'inspections',
+            'settlement',
             'pickupProvince',
             'pickupRegency',
             'pickupDistrict',
@@ -53,11 +67,22 @@ class BookingController extends Controller
     {
         $validated = $request->validate([
             'status' => ['required', 'in:pending,confirmed,ongoing,completed,cancelled'],
+            'rejection_reason' => ['nullable', 'string', 'max:500'],
         ]);
 
+        $newStatus = BookingStatus::from($validated['status']);
+
         $booking->update([
-            'status' => BookingStatus::from($validated['status']),
+            'status' => $newStatus,
+            'rejection_reason' => $newStatus === BookingStatus::Cancelled ? ($validated['rejection_reason'] ?? $booking->rejection_reason) : $booking->rejection_reason,
         ]);
+
+        AdminActivityLog::record(
+            $request->user(),
+            'Update Status Booking',
+            'Booking Management',
+            "Booking {$booking->booking_code} diubah menjadi {$newStatus->label()}."
+        );
 
         return back()->with('success', 'Status booking berhasil diubah menjadi: ' . $booking->status->label());
     }

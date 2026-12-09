@@ -17,7 +17,9 @@ class CheckRole
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         if (!$request->user()) {
-            return redirect()->guest(route('login'));
+            $loginRoute = ($request->is('admin') || $request->is('admin/*')) ? 'admin.login' : 'login';
+
+            return redirect()->guest(route($loginRoute));
         }
 
         $userRole = $request->user()->role?->value ?? (string) $request->user()->role;

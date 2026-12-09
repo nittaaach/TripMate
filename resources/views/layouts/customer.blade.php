@@ -192,6 +192,12 @@
             : 0;
         $hasUnverifiedDocs = $authUser && !$authUser->isIdentityVerified();
         $hasNotifications = $pendingBookingsCount > 0 || $hasUnverifiedDocs;
+        $unreadCustomerMessagesCount = ($authUser && \Illuminate\Support\Facades\Schema::hasTable('messages'))
+            ? \App\Models\Message::whereHas('conversation', fn ($q) => $q->where('customer_id', $authUser->id))
+                ->where('sender_id', '!=', $authUser->id)
+                ->where('is_read', false)
+                ->count()
+            : 0;
     @endphp
 
     <!-- STITCH FIXED NAVBAR -->
@@ -256,6 +262,18 @@
                             Admin
                         </a>
                     @endif
+
+                    <!-- Messages Icon Button -->
+                    <a href="{{ route('customer.messages.index') }}"
+                       class="tm-icon-btn text-decoration-none"
+                       title="Pesan &amp; Bantuan"
+                       aria-label="Pesan Pelanggan"
+                       style="{{ request()->routeIs('customer.messages.*') ? 'background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-container);' : '' }}">
+                        <span class="material-symbols-outlined" style="font-size: 20px;">chat</span>
+                        @if($unreadCustomerMessagesCount > 0)
+                            <span class="tm-notif-dot"></span>
+                        @endif
+                    </a>
 
                     <!-- Notification Bell Dropdown -->
                     <div class="dropdown">
@@ -353,6 +371,19 @@
                             </li>
                             @endif
                             <li>
+                                <a class="dropdown-item rounded-2 py-2 d-flex align-items-center justify-content-between {{ request()->routeIs('customer.messages.*') ? 'fw-semibold' : '' }}"
+                                   href="{{ route('customer.messages.index') }}"
+                                   style="{{ request()->routeIs('customer.messages.*') ? 'background:var(--primary-soft);color:var(--primary);' : 'color:var(--on-surface-variant);' }} font-size: 13px;">
+                                    <span class="d-flex align-items-center gap-2">
+                                        <span class="material-symbols-outlined" style="font-size: 18px; color: var(--primary);">chat</span>
+                                        Pesan &amp; Bantuan
+                                    </span>
+                                    @if($unreadCustomerMessagesCount > 0)
+                                        <span class="badge rounded-pill" style="background: var(--primary-container); color: #fff; font-size: 10.5px;">{{ $unreadCustomerMessagesCount }}</span>
+                                    @endif
+                                </a>
+                            </li>
+                            <li>
                                 <a class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2 {{ request()->routeIs('customer.bookings.*') ? 'fw-semibold' : '' }}"
                                    href="{{ route('customer.bookings.index') }}"
                                    style="{{ request()->routeIs('customer.bookings.*') ? 'background:var(--primary-soft);color:var(--primary);' : 'color:var(--on-surface-variant);' }} font-size: 13px;">
@@ -412,6 +443,7 @@
                 <a href="{{ route('customer.vacation-plans.create') }}" class="tm-pill-link {{ request()->routeIs('customer.vacation-plans.*') ? 'active' : '' }}">Rekomendasi Perjalanan</a>
                 @auth
                     <a href="{{ route('customer.bookings.index') }}" class="tm-pill-link {{ request()->routeIs('customer.bookings.*') ? 'active' : '' }}">Booking Saya</a>
+                    <a href="{{ route('customer.messages.index') }}" class="tm-pill-link {{ request()->routeIs('customer.messages.*') ? 'active' : '' }}">Pesan &amp; Bantuan</a>
                     @if(Route::has('customer.profile'))
                         <a href="{{ route('customer.profile') }}" class="tm-pill-link {{ request()->routeIs('customer.profile') ? 'active' : '' }}">Akun Saya</a>
                     @endif

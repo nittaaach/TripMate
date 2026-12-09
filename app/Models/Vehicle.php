@@ -18,6 +18,7 @@ class Vehicle extends Model
 
     protected $fillable = [
         'vehicle_code',
+        'license_plate',
         'brand',
         'model',
         'year',
@@ -38,6 +39,7 @@ class Vehicle extends Model
         'is_available',
         'status',
         'description',
+        'archived_at',
     ];
 
     protected function casts(): array
@@ -60,6 +62,7 @@ class Vehicle extends Model
             'has_ac' => 'boolean',
             'is_available' => 'boolean',
             'status' => VehicleStatus::class,
+            'archived_at' => 'datetime',
         ];
     }
 

@@ -16,16 +16,28 @@ class User extends Authenticatable
 
     public const STAFF_PERMISSIONS = [
         'manage_bookings' => [
-            'label' => 'Kelola Booking',
+            'label' => 'Booking Management',
             'group' => 'Operasional',
             'icon' => 'calendar_month',
-            'description' => 'Melihat daftar booking, detail penyewa, dan memperbarui status reservasi.',
+            'description' => 'Melihat daftar booking, detail penyewa, menyetujui/menolak, dan memperbarui status reservasi.',
         ],
-        'manage_payments' => [
-            'label' => 'Kelola Keuangan & Pembayaran',
-            'group' => 'Keuangan',
-            'icon' => 'payments',
-            'description' => 'Melihat ringkasan pendapatan serta memverifikasi atau menolak bukti pembayaran.',
+        'verify_documents' => [
+            'label' => 'Verifikasi Dokumen',
+            'group' => 'Operasional',
+            'icon' => 'verified_user',
+            'description' => 'Meninjau, memverifikasi, atau menolak dokumen identitas KTP & SIM pelanggan.',
+        ],
+        'manage_operations' => [
+            'label' => 'Operasional Rental',
+            'group' => 'Operasional',
+            'icon' => 'car_rental',
+            'description' => 'Mengelola proses serah terima unit, pemantauan rental berlangsung, dan pengembalian kendaraan.',
+        ],
+        'manage_inspections' => [
+            'label' => 'Inspeksi & Kerusakan',
+            'group' => 'Operasional',
+            'icon' => 'fact_check',
+            'description' => 'Melakukan pemeriksaan pra/pasca rental, mencatat kerusakan unit, dan estimasi perbaikan.',
         ],
         'manage_maintenance' => [
             'label' => 'Jadwal Maintenance',
@@ -33,17 +45,47 @@ class User extends Authenticatable
             'icon' => 'build',
             'description' => 'Membuat, memperbarui, dan menyelesaikan jadwal perawatan rutin unit.',
         ],
+        'manage_payments' => [
+            'label' => 'Manajemen Pembayaran',
+            'group' => 'Keuangan',
+            'icon' => 'payments',
+            'description' => 'Melihat ringkasan pendapatan serta memverifikasi atau menolak bukti pembayaran rental & deposit.',
+        ],
+        'manage_settlements' => [
+            'label' => 'Settlement & Refund',
+            'group' => 'Keuangan',
+            'icon' => 'currency_exchange',
+            'description' => 'Menghitung penyelesaian deposit, potongan denda/kerusakan, dan memproses refund pelanggan.',
+        ],
+        'view_reports' => [
+            'label' => 'Laporan & Analitik',
+            'group' => 'Keuangan',
+            'icon' => 'bar_chart',
+            'description' => 'Melihat statistik pendapatan, performa armada, ringkasan pembayaran, dan mengekspor laporan.',
+        ],
         'manage_vehicles' => [
-            'label' => 'Kelola Armada Kendaraan',
+            'label' => 'Manajemen Armada',
             'group' => 'Master Data',
             'icon' => 'directions_car',
             'description' => 'Menambah unit mobil baru, mengubah spesifikasi & tarif, serta mengelola foto armada.',
         ],
+        'manage_customers' => [
+            'label' => 'Data Pelanggan',
+            'group' => 'Master Data',
+            'icon' => 'group',
+            'description' => 'Melihat profil pelanggan, riwayat penyewaan, serta mengaktifkan/menonaktifkan akun pelanggan.',
+        ],
         'manage_destinations' => [
-            'label' => 'Kelola Destinasi Wisata',
+            'label' => 'Destinasi Wisata',
             'group' => 'Master Data',
             'icon' => 'explore',
             'description' => 'Menambah, mengubah, dan menghapus destinasi wisata beserta galeri fotonya.',
+        ],
+        'manage_messages' => [
+            'label' => 'Pesan Pelanggan',
+            'group' => 'Layanan',
+            'icon' => 'chat',
+            'description' => 'Membaca dan membalas percakapan masuk dari pelanggan terkait booking dan rental.',
         ],
     ];
 
@@ -66,6 +108,11 @@ class User extends Authenticatable
         'role',
         'is_active',
         'staff_permissions',
+        'staff_code',
+        'job_title',
+        'department',
+        'staff_status',
+        'last_active_at',
         'avatar_path',
         'nik',
         'birth_date',
@@ -76,14 +123,17 @@ class User extends Authenticatable
         'postal_code',
         'ktp_path',
         'ktp_status',
+        'ktp_rejection_reason',
         'ktp_uploaded_at',
         'ktp_verified_at',
         'sim_number',
         'sim_expiry',
         'sim_path',
         'sim_status',
+        'sim_rejection_reason',
         'sim_uploaded_at',
         'sim_verified_at',
+        'documents_verified_by',
         'preferred_language',
         'preferred_timezone',
     ];
@@ -111,6 +161,7 @@ class User extends Authenticatable
             'role' => UserRole::class,
             'is_active' => 'boolean',
             'staff_permissions' => 'array',
+            'last_active_at' => 'datetime',
             'birth_date' => 'date',
             'ktp_uploaded_at' => 'datetime',
             'ktp_verified_at' => 'datetime',
@@ -133,6 +184,25 @@ class User extends Authenticatable
     public function getCustomerCodeAttribute(): string
     {
         return 'TM-' . str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
+    }
+
+    public function getStaffCodeFormattedAttribute(): string
+    {
+        return $this->staff_code ?: ('STF-' . str_pad((string) $this->id, 3, '0', STR_PAD_LEFT));
+    }
+
+    public function getAvatarUrlAttribute(): ?string
+    {
+        return $this->avatar_path ? asset('storage/' . $this->avatar_path) : null;
+    }
+
+    public function getEffectiveStaffStatusAttribute(): string
+    {
+        if ($this->is_active === false) {
+            return 'inactive';
+        }
+
+        return $this->staff_status ?: 'active';
     }
 
     public function isIdentityVerified(): bool

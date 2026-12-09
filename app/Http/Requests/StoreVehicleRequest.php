@@ -18,6 +18,7 @@ class StoreVehicleRequest extends FormRequest
 
         return [
             'vehicle_code' => ['required', 'string', 'max:30', Rule::unique('vehicles', 'vehicle_code')->ignore($vehicleId)],
+            'license_plate' => ['nullable', 'string', 'max:30'],
             'brand' => ['required', 'string', 'max:80'],
             'model' => ['required', 'string', 'max:100'],
             'year' => ['nullable', 'integer', 'between:1990,2035'],

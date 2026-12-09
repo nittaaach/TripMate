@@ -42,7 +42,10 @@ class AdminStaffManagementTest extends TestCase
         ]);
 
         $this->actingAs($admin)->get(route('admin.staff.index'))->assertOk();
-        $this->actingAs($admin)->get(route('admin.staff.create'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.staff.create'))
+            ->assertOk()
+            ->assertSee('value="manage_bookings"', false)
+            ->assertSee('value="verify_documents"', false);
         $this->actingAs($admin)->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('dashboardPrimaryChart')
@@ -84,9 +87,9 @@ class AdminStaffManagementTest extends TestCase
             ->assertSee('Status Armada')
             ->assertSee('dashboardPrimaryChart')
             ->assertSee('dashboardDistributionChart')
-            ->assertSee('Armada Kendaraan')
+            ->assertSee('Manajemen Armada')
             ->assertSee('Destinasi Wisata')
-            ->assertDontSee('Kelola Staff &amp; Akses', false);
+            ->assertDontSee('Manajemen Staff');
 
         $this->actingAs($staff)->get(route('admin.vehicles.index'))->assertOk();
         $this->actingAs($staff)->get(route('admin.vehicles.create'))->assertOk();

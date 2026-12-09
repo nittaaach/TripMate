@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\VehicleStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreVehicleRequest;
+use App\Models\AdminActivityLog;
 use App\Models\Vehicle;
 use App\Models\VehicleImage;
 use Illuminate\Http\RedirectResponse;
@@ -18,17 +20,32 @@ class VehicleController extends Controller
     {
         $vehicles = Vehicle::query()
             ->with(['primaryImage'])
+            ->withCount('bookings')
+            ->whereNull('archived_at')
             ->when($request->filled('search'), function ($q) use ($request) {
                 $search = $request->input('search');
-                $q->where('brand', 'like', "%{$search}%")
-                  ->orWhere('model', 'like', "%{$search}%")
-                  ->orWhere('vehicle_code', 'like', "%{$search}%");
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('brand', 'like', "%{$search}%")
+                        ->orWhere('model', 'like', "%{$search}%")
+                        ->orWhere('vehicle_code', 'like', "%{$search}%")
+                        ->orWhere('license_plate', 'like', "%{$search}%");
+                });
             })
+            ->when($request->filled('category'), fn ($q) => $q->where('category', $request->input('category')))
+            ->when($request->filled('transmission'), fn ($q) => $q->where('transmission', $request->input('transmission')))
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->input('status')))
             ->latest()
-            ->paginate(15)
+            ->paginate($this->resolvePerPage($request, 10))
             ->withQueryString();
 
-        return view('admin.vehicles.index', compact('vehicles'));
+        $summary = [
+            'total' => Vehicle::whereNull('archived_at')->count(),
+            'active' => Vehicle::whereNull('archived_at')->where('status', VehicleStatus::Active)->count(),
+            'maintenance' => Vehicle::whereNull('archived_at')->where('status', VehicleStatus::Maintenance)->count(),
+            'inactive' => Vehicle::whereNull('archived_at')->where('status', VehicleStatus::Inactive)->count(),
+        ];
+
+        return view('admin.vehicles.index', compact('vehicles', 'summary'));
     }
 
     public function create(): View
@@ -70,6 +87,8 @@ class VehicleController extends Controller
             }
         }
 
+        AdminActivityLog::record($request->user(), 'Tambah Kendaraan', 'Manajemen Armada', "Menambahkan unit {$vehicle->brand} {$vehicle->model} ({$vehicle->vehicle_code}).");
+
         return redirect()->route('admin.vehicles.edit', $vehicle)
             ->with('success', 'Kendaraan berhasil ditambahkan' . ($sortOrder > 1 ? ' beserta foto armada.' : '. Anda dapat mengunggah foto armada di bawah.'));
     }
@@ -89,13 +108,39 @@ class VehicleController extends Controller
         $validated['is_available'] = $request->boolean('is_available', true);
 
         $vehicle->update($validated);
+        AdminActivityLog::record($request->user(), 'Update Kendaraan', 'Manajemen Armada', "Memperbarui unit {$vehicle->brand} {$vehicle->model}.");
 
         return redirect()->route('admin.vehicles.index')
             ->with('success', 'Data armada kendaraan berhasil diperbarui.');
     }
 
+    public function updateStatus(Request $request, Vehicle $vehicle): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'in:active,maintenance,inactive'],
+        ]);
+
+        $vehicle->update([
+            'status' => VehicleStatus::from($validated['status']),
+            'is_available' => $validated['status'] === 'active',
+        ]);
+
+        return back()->with('success', "Status kendaraan {$vehicle->brand} {$vehicle->model} berhasil diperbarui.");
+    }
+
     public function destroy(Vehicle $vehicle): RedirectResponse
     {
+        if ($vehicle->bookings()->exists()) {
+            $vehicle->update([
+                'archived_at' => now(),
+                'status' => VehicleStatus::Inactive,
+                'is_available' => false,
+            ]);
+
+            return redirect()->route('admin.vehicles.index')
+                ->with('success', 'Kendaraan memiliki riwayat sewa sehingga diarsipkan secara aman.');
+        }
+
         $vehicle->delete();
 
         return redirect()->route('admin.vehicles.index')

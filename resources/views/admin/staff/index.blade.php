@@ -1,188 +1,151 @@
 @extends('layouts.admin')
 
-@section('title', 'Kelola Staff & Hak Akses — Admin TripMate')
-@section('page_title', 'Administrasi: Kelola Staff & Hak Akses')
-@section('page_subtitle', 'Atur akun staff operasional serta tentukan modul yang boleh diakses oleh setiap staff')
+@section('title', 'Manajemen Staff — TripMate Automotive Admin')
+@section('page_title', 'Manajemen Staff')
+@section('page_subtitle', 'Kelola akun staff operasional, hak akses modul, departemen, dan status keaktifan')
+
+@section('topbar_actions')
+    <a href="{{ route('admin.staff.create') }}" class="tm-btn-primary text-xs">
+        <span class="material-symbols-outlined text-[18px]">person_add</span>
+        Tambah Staff
+    </a>
+@endsection
 
 @section('content')
-<!-- Summary KPI Strip -->
-<div class="row g-3 mb-4">
-    <div class="col-12 col-sm-4">
-        <div class="adm-card p-3 d-flex align-items-center justify-content-between">
-            <div>
-                <div class="text-uppercase fw-bold" style="font-size: 11px; letter-spacing: 0.06em; color: var(--text-muted);">Total Akun Staff</div>
-                <div class="fw-extrabold mt-1" style="font-family: var(--font-heading); font-size: 26px; font-weight: 800; color: var(--on-surface);">{{ $totalStaff }}</div>
-            </div>
-            <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; background: var(--primary-soft); color: var(--primary-container);">
-                <span class="material-symbols-outlined" style="font-size: 21px;">group</span>
-            </div>
-        </div>
-    </div>
-    <div class="col-12 col-sm-4">
-        <div class="adm-card p-3 d-flex align-items-center justify-content-between">
-            <div>
-                <div class="text-uppercase fw-bold" style="font-size: 11px; letter-spacing: 0.06em; color: var(--text-muted);">Staff Aktif</div>
-                <div class="fw-extrabold mt-1" style="font-family: var(--font-heading); font-size: 26px; font-weight: 800; color: var(--primary-container);">{{ $activeStaffCount }}</div>
-            </div>
-            <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; background: #dcfce7; color: #166534;">
-                <span class="material-symbols-outlined" style="font-size: 21px;">verified_user</span>
-            </div>
-        </div>
-    </div>
-    <div class="col-12 col-sm-4">
-        <div class="adm-card p-3 d-flex align-items-center justify-content-between">
-            <div>
-                <div class="text-uppercase fw-bold" style="font-size: 11px; letter-spacing: 0.06em; color: var(--text-muted);">Staff Nonaktif</div>
-                <div class="fw-extrabold mt-1" style="font-family: var(--font-heading); font-size: 26px; font-weight: 800; color: #b91c1c;">{{ $inactiveStaffCount }}</div>
-            </div>
-            <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; background: #fee2e2; color: #b91c1c;">
-                <span class="material-symbols-outlined" style="font-size: 21px;">person_off</span>
-            </div>
-        </div>
-    </div>
+<!-- 4 KPI Cards (Exact Stitch Manajemen Staff) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-3">
+    <x-admin.kpi-card label="Total Staff" :value="$totalStaff" icon="groups" icon-bg="bg-app-bg text-text-primary" />
+    <x-admin.kpi-card label="Staff Aktif" :value="$activeStaffCount" icon="verified_user" icon-bg="bg-badge-emerald-bg text-badge-emerald-text" />
+    <x-admin.kpi-card label="Sedang Bertugas" :value="$onDutyCount" icon="work_history" icon-bg="bg-primary-subtle text-primary" />
+    <x-admin.kpi-card label="Nonaktif / Cuti" :value="$inactiveStaffCount" icon="person_off" icon-bg="bg-badge-gray-bg text-badge-gray-text" />
 </div>
 
-<!-- Toolbar & Filters -->
-<div class="adm-card p-3 mb-4">
-    <form method="GET" action="{{ route('admin.staff.index') }}" class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2">
-        <div class="position-relative flex-grow-1">
-            <span class="material-symbols-outlined position-absolute" style="left: 12px; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--text-muted);">search</span>
-            <input type="text" name="search" value="{{ request('search') }}" class="adm-input w-100" style="padding-left: 38px;" placeholder="Cari nama, email, atau nomor telepon staff...">
-        </div>
-        <div class="d-flex align-items-center gap-2">
-            <select name="status" class="adm-select" style="min-width: 155px;">
-                <option value="">Semua Status</option>
-                <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Hanya Aktif</option>
-                <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Hanya Nonaktif</option>
-            </select>
-            <button type="submit" class="adm-btn-ghost flex-shrink-0" style="width: 40px; height: 40px; padding: 0;" title="Filter Staff" aria-label="Filter Staff">
-                <span class="material-symbols-outlined" style="font-size: 19px;">filter_alt</span>
-            </button>
-            <a href="{{ route('admin.staff.create') }}" class="adm-btn-primary flex-shrink-0" style="white-space: nowrap; padding: 8px 14px; font-size: 13px;">
-                <span class="material-symbols-outlined" style="font-size: 17px;">person_add</span>
-                <span>Tambah Staff</span>
-            </a>
-        </div>
-    </form>
-</div>
+<!-- Filter Bar -->
+<form method="GET" action="{{ route('admin.staff.index') }}" class="tm-card p-4 mb-3 flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+    <div class="relative flex-1">
+        <span class="material-symbols-outlined text-[18px] text-text-secondary absolute left-3.5 top-1/2 -translate-y-1/2">search</span>
+        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, email, atau ID staff..." class="tm-input pl-10 h-10">
+    </div>
+    <select name="job_title" class="tm-select lg:w-48 h-10">
+        <option value="">Semua Role / Jabatan</option>
+        @foreach($jobTitles as $jt)
+            <option value="{{ $jt }}" @selected(request('job_title') === $jt)>{{ $jt }}</option>
+        @endforeach
+    </select>
+    <select name="status" class="tm-select lg:w-44 h-10">
+        <option value="">Semua Status</option>
+        <option value="active" @selected(request('status') === 'active')>Aktif</option>
+        <option value="on_leave" @selected(request('status') === 'on_leave')>Cuti</option>
+        <option value="inactive" @selected(request('status') === 'inactive')>Nonaktif</option>
+    </select>
+    <div class="flex items-center gap-2">
+        <button type="submit" class="tm-btn-primary h-10 px-4 text-xs">Filter</button>
+        @if(request()->hasAny(['search', 'job_title', 'status']))
+            <a href="{{ route('admin.staff.index') }}" class="tm-btn-secondary h-10 px-3.5 text-xs">Reset</a>
+        @endif
+    </div>
+</form>
 
 <!-- Staff Table -->
-<div class="adm-card overflow-hidden">
-    <div class="table-responsive">
-        <table class="adm-table">
-            <thead>
-                <tr>
-                    <th>Nama Staff</th>
-                    <th>Kontak</th>
-                    <th>Hak Akses Modul</th>
-                    <th>Status</th>
-                    <th class="text-end">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($staffMembers as $staff)
-                    @php
-                        $assigned = $staff->resolvedPermissions();
-                    @endphp
+<section class="tm-card overflow-hidden">
+    @if($staffMembers->isEmpty())
+        <x-admin.empty-state icon="manage_accounts" title="Belum ada akun staff" description="Tambahkan akun staff operasional dan atur izin akses modul mereka.">
+            <a href="{{ route('admin.staff.create') }}" class="tm-btn-primary text-xs">Tambah Staff Pertama</a>
+        </x-admin.empty-state>
+    @else
+        <div class="overflow-x-auto overflow-y-auto max-h-[480px]">
+            <table class="tm-table min-w-[860px]">
+                <thead class="sticky top-0 z-10">
                     <tr>
-                        <td>
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
-                                     style="width: 38px; height: 38px; background: {{ $staff->is_active ? 'var(--primary-container)' : '#94a3b8' }}; font-size: 13px;">
-                                    {{ $staff->initials }}
-                                </div>
-                                <div>
-                                    <div class="fw-bold" style="color: var(--on-surface);">{{ $staff->name }}</div>
-                                    <div style="font-size: 11.5px; color: var(--text-muted);">
-                                        Bergabung {{ $staff->created_at?->translatedFormat('d M Y') ?? '-' }}
+                        <th>Nama &amp; Email</th>
+                        <th>Role / Jabatan</th>
+                        <th>Departemen / Area</th>
+                        <th>Hak Akses</th>
+                        <th>Status</th>
+                        <th>Terakhir Aktif</th>
+                        <th class="text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($staffMembers as $member)
+                        @php
+                            $effStatus = $member->effective_staff_status;
+                            $stTone = match($effStatus) {
+                                'active' => 'emerald',
+                                'on_leave' => 'amber',
+                                default => 'gray',
+                            };
+                            $stLabel = match($effStatus) {
+                                'active' => 'Aktif',
+                                'on_leave' => 'Cuti',
+                                default => 'Nonaktif',
+                            };
+                            $perms = $member->resolvedPermissions();
+                        @endphp
+                        <tr>
+                            <td>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full {{ $member->is_active ? 'bg-primary-subtle text-primary' : 'bg-app-bg text-text-secondary' }} font-headline font-bold text-xs flex items-center justify-center shrink-0">
+                                        {{ $member->initials }}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="font-semibold text-text-primary truncate">{{ $member->name }}</div>
+                                        <div class="text-xs text-text-secondary truncate">
+                                            {{ $member->email }} &bull; <span class="font-mono text-primary font-semibold">{{ $member->staff_code_formatted }}</span>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="fw-medium" style="color: var(--on-surface); font-size: 13px;">{{ $staff->email }}</div>
-                            <div style="font-size: 12px; color: var(--text-muted);">{{ $staff->phone ?: 'Belum ada no. telepon' }}</div>
-                        </td>
-                        <td style="max-width: 380px;">
-                            @if(count($assigned) > 0)
-                                <div class="d-flex flex-wrap gap-1">
-                                    @foreach($assigned as $permKey)
-                                        @if(isset($permissionCatalog[$permKey]))
-                                            <span class="adm-pill" style="background: var(--primary-soft); color: var(--primary); font-size: 11px;">
-                                                <span class="material-symbols-outlined" style="font-size: 13px;">{{ $permissionCatalog[$permKey]['icon'] }}</span>
-                                                {{ $permissionCatalog[$permKey]['label'] }}
-                                            </span>
-                                        @endif
-                                    @endforeach
+                            </td>
+                            <td>
+                                <span class="px-3 py-1 rounded-full bg-primary-subtle text-primary text-xs font-semibold whitespace-nowrap">
+                                    {{ $member->job_title ?: 'Staff Operasional' }}
+                                </span>
+                            </td>
+                            <td class="text-xs text-text-secondary">{{ $member->department ?: 'Operasional & Serah Terima' }}</td>
+                            <td>
+                                <span class="text-xs font-semibold text-text-primary">{{ count($perms) }} / {{ count($permissionCatalog) }} Modul</span>
+                            </td>
+                            <td>
+                                <x-admin.status-badge :tone="$stTone" dot>{{ $stLabel }}</x-admin.status-badge>
+                            </td>
+                            <td class="text-xs text-text-secondary whitespace-nowrap">
+                                {{ $member->last_active_at ? $member->last_active_at->translatedFormat('d M Y, H:i') . ' WIB' : 'Belum login' }}
+                            </td>
+                            <td class="text-right">
+                                <div class="inline-flex items-center justify-end gap-1">
+                                    <a href="{{ route('admin.staff.edit', $member) }}" title="Edit Staff & Hak Akses"
+                                       class="tm-action-icon-btn hover:bg-app-bg hover:text-primary">
+                                        <span class="material-symbols-outlined">edit</span>
+                                    </a>
+                                    <form action="{{ route('admin.staff.toggle-active', $member) }}" method="POST">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" title="{{ $member->is_active ? 'Nonaktifkan Akun' : 'Aktifkan Akun' }}"
+                                                class="tm-action-icon-btn hover:bg-app-bg {{ $member->is_active ? 'hover:text-warning' : 'hover:text-primary' }}">
+                                            <span class="material-symbols-outlined">{{ $member->is_active ? 'person_off' : 'check_circle' }}</span>
+                                        </button>
+                                    </form>
+                                    <form action="{{ route('admin.staff.destroy', $member) }}" method="POST"
+                                          onsubmit="return confirm('Hapus akun staff {{ addslashes($member->name) }}?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" title="Hapus Staff"
+                                                class="tm-action-icon-btn hover:bg-danger-bg hover:text-danger">
+                                            <span class="material-symbols-outlined">delete</span>
+                                        </button>
+                                    </form>
                                 </div>
-                            @else
-                                <span class="adm-pill" style="background: #f1f5f9; color: #64748b; font-size: 11px;">
-                                    <span class="material-symbols-outlined" style="font-size: 13px;">block</span>
-                                    Belum ada modul diizinkan
-                                </span>
-                            @endif
-                        </td>
-                        <td>
-                            @if($staff->is_active)
-                                <span class="adm-pill" style="background: #dcfce7; color: #166534;">
-                                    <span class="material-symbols-outlined" style="font-size: 14px;">check_circle</span>
-                                    Aktif
-                                </span>
-                            @else
-                                <span class="adm-pill" style="background: #fee2e2; color: #991b1b;">
-                                    <span class="material-symbols-outlined" style="font-size: 14px;">pause_circle</span>
-                                    Nonaktif
-                                </span>
-                            @endif
-                        </td>
-                        <td class="text-end">
-                            <div class="d-inline-flex align-items-center gap-2">
-                                <a href="{{ route('admin.staff.edit', $staff) }}"
-                                   class="adm-btn-ghost"
-                                   style="padding: 6px 10px; font-size: 12px; color: var(--primary-container);"
-                                   title="Edit Profil &amp; Hak Akses">
-                                    <span class="material-symbols-outlined" style="font-size: 16px;">edit</span>
-                                </a>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
 
-                                <form action="{{ route('admin.staff.toggle-active', $staff) }}" method="POST" class="m-0">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit"
-                                            class="adm-btn-ghost"
-                                            style="padding: 6px 10px; font-size: 12px; color: {{ $staff->is_active ? '#b45309' : '#166534' }};"
-                                            title="{{ $staff->is_active ? 'Nonaktifkan Staff' : 'Aktifkan Staff' }}">
-                                        <span class="material-symbols-outlined" style="font-size: 16px;">{{ $staff->is_active ? 'person_off' : 'person_check' }}</span>
-                                    </button>
-                                </form>
-
-                                <form action="{{ route('admin.staff.destroy', $staff) }}" method="POST" class="m-0"
-                                      onsubmit="return confirm('Hapus akun staff {{ addslashes($staff->name) }} secara permanen?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="adm-btn-ghost" style="padding: 6px 10px; font-size: 12px; color: var(--error);" title="Hapus Staff">
-                                        <span class="material-symbols-outlined" style="font-size: 16px;">delete</span>
-                                    </button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="5" class="text-center py-5" style="color: var(--text-muted);">
-                            <span class="material-symbols-outlined d-block mb-2" style="font-size: 36px; color: var(--outline);">group_off</span>
-                            <div class="fw-semibold">Belum ada akun staff yang sesuai kriteria.</div>
-                            <div style="font-size: 12.5px;" class="mt-1">Klik tombol <strong>Tambah Staff</strong> untuk mendaftarkan anggota tim baru.</div>
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-
-    @if($staffMembers->hasPages())
-        <div class="p-3 border-top" style="border-color: var(--adm-border) !important;">
-            {{ $staffMembers->links() }}
+        <div class="px-6 py-3.5 border-t border-card-border bg-[#FAFBFD] flex flex-wrap items-center justify-between gap-3 text-xs text-text-secondary">
+            <span>Menampilkan {{ $staffMembers->firstItem() ?? 0 }}–{{ $staffMembers->lastItem() ?? 0 }} dari {{ $staffMembers->total() }} staff</span>
+            <div>{{ $staffMembers->onEachSide(1)->links() }}</div>
         </div>
     @endif
-</div>
+</section>
 @endsection

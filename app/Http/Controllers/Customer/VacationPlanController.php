@@ -23,7 +23,8 @@ class VacationPlanController extends Controller
         $plans = $request->user()->vacationPlans()
             ->with(['destination', 'recommendations.vehicle'])
             ->latest()
-            ->paginate(10);
+            ->paginate($this->resolvePerPage($request, 10))
+            ->withQueryString();
 
         return view('customer.vacation-plans.index', compact('plans'));
     }
