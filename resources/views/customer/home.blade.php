@@ -1,4 +1,4 @@
-@extends('layouts.landing')
+@extends('layouts.customer')
 
 @section('title', 'TripMate — Premium Automotive Rental & Rekomendasi Perjalanan')
 

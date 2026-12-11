@@ -143,7 +143,7 @@
                             </a>
                         @endif
                         @if(in_array($b->status->value, ['completed']) && !$b->review)
-                            <a href="{{ route('customer.reviews.create', $b) }}"
+                            <a href="{{ route('customer.bookings.review.create', $b) }}"
                                style="height:38px;padding:0 1rem;background:var(--primary-fixed);color:var(--on-primary-fixed-variant);border:none;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
                                 <span class="material-symbols-outlined" style="font-size:16px;">star</span>
                                 Beri Ulasan
