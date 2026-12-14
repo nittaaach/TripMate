@@ -260,3 +260,13 @@
     align-items: center;
     justify-content: center;
 }
+button:active,
+[role="button"]:active,
+a.btn:active,
+aside nav a:active {
+    background-color: var(--color-primary) !important;
+    border-color: var(--color-primary-dark) !important;
+    color: #ffffff !important;
+    transform: scale(0.98);
+    transition: all 0.12s ease;
+}

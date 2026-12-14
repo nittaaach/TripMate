@@ -2384,3 +2384,48 @@ footer {
     font-size: 1.8rem;
   }
 }
+
+.tm-cat-card {
+    background-color: #ffffff;
+    border-color: var(--border-subtle) !important;
+    transition: all 0.18s ease;
+}
+
+.tm-cat-card:hover {
+    border-color: var(--primary-container) !important;
+    background-color: var(--primary-soft) !important;
+    transform: translateY(-2px);
+}
+
+.tm-cat-card:active,
+.tm-cat-card:focus-visible {
+    background-color: var(--primary-container) !important;
+    border-color: var(--primary) !important;
+    color: #ffffff !important;
+    transform: scale(0.98);
+}
+
+.tm-cat-card:active .text-dark,
+.tm-cat-card:active .text-muted,
+.tm-cat-card:focus-visible .text-dark,
+.tm-cat-card:focus-visible .text-muted {
+    color: #ffffff !important;
+}
+
+.tm-cat-card:active > div:first-child,
+.tm-cat-card:focus-visible > div:first-child {
+    background: rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+}
+
+.btn:active,
+.btn.active,
+button:not(.btn-close):active,
+.land-fleet-tab:active,
+.tm-pill-link:active {
+    background-color: var(--primary-container) !important;
+    border-color: var(--primary) !important;
+    color: #ffffff !important;
+    transform: scale(0.98);
+    transition: all 0.12s ease;
+}
