@@ -8,6 +8,7 @@ use App\Enums\PaymentStatus;
 use App\Enums\VacationPlanStatus;
 use App\Models\Booking;
 use App\Models\Payment;
+use App\Models\SystemSetting;
 use App\Models\User;
 use App\Models\VacationPlan;
 use App\Models\Vehicle;
@@ -15,6 +16,7 @@ use App\Models\VehicleRecommendation;
 use App\Services\Availability\VehicleAvailabilityService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -57,10 +59,42 @@ class BookingService
                 ]);
             }
 
-            // 2. Strict availability check within transaction
-            if (!$this->availabilityService->isAvailable($vehicle, $pickup, $return)) {
+            $minRentalDays = Schema::hasTable('system_settings')
+                ? max(1, (int) SystemSetting::getValue('min_rental_days', '1'))
+                : 1;
+            $maxRentalDays = Schema::hasTable('system_settings')
+                ? max($minRentalDays, (int) SystemSetting::getValue('max_rental_days', '30'))
+                : 30;
+            $calendarDays = max(1, (int) $pickup->copy()->startOfDay()->diffInDays($return->copy()->startOfDay()));
+
+            if ($calendarDays < $minRentalDays) {
                 throw ValidationException::withMessages([
-                    'vehicle_id' => 'Kendaraan ini tidak tersedia pada rentang tanggal/jam yang dipilih. Silakan pilih tanggal atau kendaraan lain.',
+                    'return_datetime' => "Durasi sewa minimal adalah {$minRentalDays} hari.",
+                ]);
+            }
+
+            if ($calendarDays > $maxRentalDays) {
+                throw ValidationException::withMessages([
+                    'return_datetime' => "Durasi sewa maksimal adalah {$maxRentalDays} hari per pengajuan booking.",
+                ]);
+            }
+
+            // 2. Strict availability check within transaction (includes 7-day post-return inspection buffer)
+            if (!$this->availabilityService->isAvailable($vehicle, $pickup, $return)) {
+                $blockedRanges = $this->availabilityService->getBlockedRanges($vehicle);
+                $conflictInfo = '';
+                foreach ($blockedRanges as $range) {
+                    $rStart = Carbon::parse($range['start_date'])->startOfDay();
+                    $rEnd = Carbon::parse($range['blocked_until_date'])->endOfDay();
+                    if ($rStart->lt($return) && $rEnd->gt($pickup)) {
+                        $availDate = Carbon::parse($range['available_from_date'])->translatedFormat('d M Y');
+                        $conflictInfo = " Unit sedang tidak tersedia ({$range['label']}). Dapat dipesan kembali mulai {$availDate}.";
+                        break;
+                    }
+                }
+
+                throw ValidationException::withMessages([
+                    'pickup_datetime' => 'Kendaraan ini tidak tersedia pada rentang tanggal yang dipilih.' . ($conflictInfo ?: ' Silakan pilih tanggal di luar jadwal sewa & masa inspeksi staf (+7 hari).'),
                 ]);
             }
 

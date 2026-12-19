@@ -135,13 +135,16 @@
                             </td>
                             <td class="text-right">
                                 @if($payment->status->value === 'pending')
-                                    <button type="button" onclick='openPaymentDrawer(@json($drawerData))' class="tm-btn-secondary py-1.5 px-3 text-xs">
-                                        Verifikasi
+                                    <button type="button" onclick='openPaymentDrawer(@json($drawerData))'
+                                            class="tm-action-icon-btn tm-action-verify-btn cursor-pointer"
+                                            title="Verifikasi Pembayaran"
+                                            aria-label="Verifikasi Pembayaran">
+                                        <span class="material-symbols-outlined" style="font-size:15px;width:15px;height:15px;line-height:15px;">check</span>
                                     </button>
                                 @else
                                     <button type="button" onclick='openPaymentDrawer(@json($drawerData))'
-                                            class="tm-action-icon-btn hover:bg-app-bg hover:text-text-primary" title="Lihat Detail">
-                                        <span class="material-symbols-outlined">visibility</span>
+                                            class="tm-action-icon-btn hover:bg-app-bg hover:text-text-primary cursor-pointer" title="Lihat Detail">
+                                        <span class="material-symbols-outlined" style="font-size:15px;width:15px;height:15px;line-height:15px;">visibility</span>
                                     </button>
                                 @endif
                             </td>

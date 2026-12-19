@@ -124,10 +124,17 @@
                                 @endif
                             </td>
                             <td class="text-right">
-                                @if(in_array($rental->status->value, ['confirmed', 'ongoing'], true))
+                                @if($rental->status->value === 'confirmed')
                                     <button type="button" onclick='openOpsDrawer(@json($opPayload))'
-                                            class="{{ $rental->status->value === 'confirmed' ? 'tm-btn-primary py-1.5 px-3 text-xs' : 'tm-btn-secondary py-1.5 px-3 text-xs' }}">
-                                        {{ $rental->status->value === 'confirmed' ? 'Serah Terima' : 'Proses Kembali' }}
+                                            title="Serah Terima Kendaraan"
+                                            aria-label="Serah Terima Kendaraan"
+                                            class="tm-btn-primary !p-0 w-9 h-9 rounded-lg inline-flex items-center justify-center">
+                                        <span class="material-symbols-outlined" style="font-size:20px;width:20px;height:20px;line-height:20px;">key</span>
+                                    </button>
+                                @elseif($rental->status->value === 'ongoing')
+                                    <button type="button" onclick='openOpsDrawer(@json($opPayload))'
+                                            class="tm-btn-secondary py-1.5 px-3 text-xs">
+                                        Proses Kembali
                                     </button>
                                 @else
                                     <button type="button" onclick='openOpsDrawer(@json($opPayload))'

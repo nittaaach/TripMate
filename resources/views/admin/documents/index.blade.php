@@ -114,15 +114,23 @@
                                 <x-admin.status-badge :tone="$tone" dot>{{ $label }}</x-admin.status-badge>
                             </td>
                             <td class="text-right">
-                                <div class="inline-flex items-center justify-end gap-1.5">
-                                    <button type="button" onclick='openDocPreview(@json($payload))' class="tm-btn-secondary py-1.5 px-3 text-xs">
-                                        Tinjau
+                                <div class="inline-flex items-center justify-end gap-1">
+                                    <button type="button" onclick='openDocPreview(@json($payload))'
+                                            class="tm-action-icon-btn hover:bg-app-bg hover:text-text-primary cursor-pointer"
+                                            title="Lihat Detail Dokumen"
+                                            aria-label="Lihat Detail Dokumen">
+                                        <span class="material-symbols-outlined" style="font-size:15px;width:15px;height:15px;line-height:15px;">visibility</span>
                                     </button>
                                     @if($doc->status !== 'verified')
                                         <form action="{{ route('admin.documents.verify', [$doc->user, $doc->type]) }}" method="POST">
                                             @csrf
                                             @method('PATCH')
-                                            <button type="submit" class="tm-btn-primary py-1.5 px-3 text-xs">Verifikasi</button>
+                                            <button type="submit"
+                                                    class="tm-action-icon-btn tm-action-verify-btn cursor-pointer"
+                                                    title="Verifikasi Dokumen"
+                                                    aria-label="Verifikasi Dokumen">
+                                                <span class="material-symbols-outlined" style="font-size:15px;width:15px;height:15px;line-height:15px;">check</span>
+                                            </button>
                                         </form>
                                     @endif
                                 </div>

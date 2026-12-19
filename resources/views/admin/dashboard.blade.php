@@ -276,8 +276,11 @@
                             <div class="font-semibold text-sm text-text-primary truncate mt-0.5">Booking Menunggu</div>
                             <div class="text-xs text-text-secondary">{{ $stats['pending_bookings'] }} reservasi butuh konfirmasi</div>
                         </div>
-                        <a href="{{ route('admin.bookings.index', ['status' => 'pending']) }}" class="tm-btn-primary py-1.5 px-3 text-xs shrink-0">
-                            Tinjau
+                        <a href="{{ route('admin.bookings.index', ['status' => 'pending']) }}"
+                           title="Tinjau Booking Menunggu"
+                           aria-label="Tinjau Booking Menunggu"
+                           class="w-9 h-9 rounded-lg bg-badge-blue-bg text-badge-blue-text border border-[#BAE6FD] hover:bg-[#BAE6FD] inline-flex items-center justify-center shrink-0 transition-colors">
+                            <span class="material-symbols-outlined" style="font-size:16px;width:16px;height:16px;line-height:16px;">assignment</span>
                         </a>
                     </div>
                 @endif
@@ -292,8 +295,11 @@
                             <div class="font-semibold text-sm text-text-primary truncate mt-0.5">Verifikasi KTP / SIM</div>
                             <div class="text-xs text-text-secondary">{{ $stats['pending_documents'] }} berkas pelanggan menunggu</div>
                         </div>
-                        <a href="{{ route('admin.documents.index', ['status' => 'pending']) }}" class="tm-btn-secondary py-1.5 px-3 text-xs shrink-0">
-                            Verifikasi
+                        <a href="{{ route('admin.documents.index', ['status' => 'pending']) }}"
+                           title="Verifikasi KTP / SIM"
+                           aria-label="Verifikasi KTP / SIM"
+                           class="w-9 h-9 rounded-lg bg-badge-emerald-bg text-badge-emerald-text border border-[#A7F3D0] hover:bg-[#A7F3D0] inline-flex items-center justify-center shrink-0 transition-colors">
+                            <span class="material-symbols-outlined" style="font-size:16px;width:16px;height:16px;line-height:16px;">check</span>
                         </a>
                     </div>
                 @endif
@@ -308,8 +314,11 @@
                             <div class="font-semibold text-sm text-text-primary truncate mt-0.5">Pembayaran Menunggu</div>
                             <div class="text-xs text-text-secondary">{{ $stats['pending_payments'] }} transaksi butuh pencocokan</div>
                         </div>
-                        <a href="{{ route('admin.payments.index', ['status' => 'pending']) }}" class="tm-btn-secondary py-1.5 px-3 text-xs shrink-0">
-                            Cek Mutasi
+                        <a href="{{ route('admin.payments.index', ['status' => 'pending']) }}"
+                           title="Cek Mutasi Pembayaran"
+                           aria-label="Cek Mutasi Pembayaran"
+                           class="w-9 h-9 rounded-lg bg-badge-amber-bg text-badge-amber-text border border-[#FDE68A] hover:bg-[#FDE68A] inline-flex items-center justify-center shrink-0 transition-colors">
+                            <span class="material-symbols-outlined" style="font-size:16px;width:16px;height:16px;line-height:16px;">payments</span>
                         </a>
                     </div>
                 @endif

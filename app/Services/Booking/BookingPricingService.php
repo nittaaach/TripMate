@@ -31,8 +31,8 @@ class BookingPricingService
         $pickup = Carbon::parse($pickupDatetime);
         $return = Carbon::parse($returnDatetime);
 
-        // Decision Q1: Calendar day difference, minimum 1 day
-        $rentalDays = max(1, (int) $pickup->diffInDays($return));
+        // Decision Q1: Calendar day difference (date-to-date), minimum 1 day
+        $rentalDays = max(1, (int) $pickup->copy()->startOfDay()->diffInDays($return->copy()->startOfDay()));
 
         $dailyRate = (float) $vehicle->daily_rate;
         $subtotal = $dailyRate * $rentalDays;

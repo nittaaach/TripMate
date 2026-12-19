@@ -90,24 +90,24 @@
     </div>
 
     <!-- Header Summary Card -->
-    <div class="stitch-card p-4 p-md-5 mb-4 shadow-sm" style="background: linear-gradient(135deg, #161c22 0%, #1e293b 60%, var(--primary) 100%); color: #ffffff;">
+    <div class="stitch-card p-4 p-md-5 mb-4 shadow-sm" style="background: linear-gradient(135deg, #ffffff 0%, rgba(24, 122, 91, 0.08) 55%, rgba(24, 122, 91, 0.20) 100%); border: 1px solid rgba(24, 122, 91, 0.25); color: var(--on-surface);">
         <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-3">
             <div>
-                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2" style="background: rgba(255,255,255,0.15); font-size: 12px; font-weight: 600; letter-spacing: 0.03em;">
-                    <span class="material-symbols-outlined" style="font-size: 15px; color: var(--primary-fixed);">auto_awesome</span>
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2" style="background: rgba(24, 122, 91, 0.14); color: var(--primary); font-size: 12px; font-weight: 700; letter-spacing: 0.03em;">
+                    <span class="material-symbols-outlined" style="font-size: 15px; color: var(--primary);">auto_awesome</span>
                     HASIL ANALISIS REKOMENDASI PINTAR
                 </div>
-                <h1 class="fw-bold mb-1.5" style="font-family: var(--font-heading); font-size: 2.1rem; letter-spacing: -0.02em;">
+                <h1 class="fw-bold mb-1.5" style="font-family: var(--font-heading); font-size: 2.1rem; letter-spacing: -0.02em; color: var(--on-surface);">
                     {{ $vacationPlan->destination->name }}
                 </h1>
-                <p class="mb-0 text-white-50 d-flex flex-wrap align-items-center gap-3" style="font-size: 13px;">
+                <p class="mb-0 d-flex flex-wrap align-items-center gap-3" style="font-size: 13px; color: var(--on-surface-variant);">
                     <span class="d-inline-flex align-items-center gap-1">
                         <span class="material-symbols-outlined text-danger" style="font-size: 16px;">near_me</span>
-                        Dari: <strong>{{ Str::limit($vacationPlan->origin_address, 45) }}</strong>
+                        Dari: <strong style="color: var(--on-surface);">{{ Str::limit($vacationPlan->origin_address, 45) }}</strong>
                     </span>
                     <span>•</span>
                     <span class="d-inline-flex align-items-center gap-1">
-                        <span class="material-symbols-outlined text-info" style="font-size: 16px;">calendar_month</span>
+                        <span class="material-symbols-outlined" style="font-size: 16px; color: var(--primary);">calendar_month</span>
                         {{ $vacationPlan->start_date->format('d M Y') }} s/d {{ $vacationPlan->end_date->format('d M Y') }} ({{ $vacationPlan->rental_days }} hari)
                     </span>
                 </p>
@@ -115,40 +115,40 @@
 
             <form action="{{ route('customer.vacation-plans.recommendations.regenerate', $vacationPlan) }}" method="POST" class="m-0">
                 @csrf
-                <button type="submit" class="btn text-white fw-bold d-inline-flex align-items-center gap-2 shadow-sm"
-                        style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.25); border-radius: 10px; font-size: 13px; padding: 10px 18px;">
+                <button type="submit" class="btn fw-bold d-inline-flex align-items-center gap-2 shadow-sm"
+                        style="background: #ffffff; color: var(--primary); border: 1px solid var(--primary-container); border-radius: 10px; font-size: 13px; padding: 10px 18px;">
                     <span class="material-symbols-outlined" style="font-size: 16px;">refresh</span>
                     Hitung Ulang Analisis
                 </button>
             </form>
         </div>
 
-        <div class="row g-3 mt-4 pt-3 border-top border-white-50 text-white" style="font-size: 13px;">
+        <div class="row g-3 mt-4 pt-3 border-top" style="border-color: rgba(24, 122, 91, 0.22) !important; font-size: 13px; color: var(--on-surface);">
             <div class="col-6 col-md-3">
-                <span class="text-white-50 d-block mb-1">Karakter Medan:</span>
-                <strong class="d-flex align-items-center gap-1">
-                    <span class="material-symbols-outlined" style="font-size: 16px; color: var(--primary-fixed);">terrain</span>
+                <span class="d-block mb-1" style="color: var(--on-surface-variant);">Karakter Medan:</span>
+                <strong class="d-flex align-items-center gap-1" style="color: var(--on-surface);">
+                    <span class="material-symbols-outlined" style="font-size: 16px; color: var(--primary);">terrain</span>
                     {{ $vacationPlan->destination->terrain_type->label() }}
                 </strong>
             </div>
             <div class="col-6 col-md-3">
-                <span class="text-white-50 d-block mb-1">Kondisi Jalan:</span>
-                <strong class="d-flex align-items-center gap-1">
-                    <span class="material-symbols-outlined" style="font-size: 16px; color: var(--primary-fixed);">alt_route</span>
+                <span class="d-block mb-1" style="color: var(--on-surface-variant);">Kondisi Jalan:</span>
+                <strong class="d-flex align-items-center gap-1" style="color: var(--on-surface);">
+                    <span class="material-symbols-outlined" style="font-size: 16px; color: var(--primary);">alt_route</span>
                     {{ $vacationPlan->destination->road_condition->label() }}
                 </strong>
             </div>
             <div class="col-6 col-md-3">
-                <span class="text-white-50 d-block mb-1">Estimasi Jarak Rute:</span>
-                <strong class="d-flex align-items-center gap-1">
-                    <span class="material-symbols-outlined" style="font-size: 16px; color: var(--primary-fixed);">route</span>
+                <span class="d-block mb-1" style="color: var(--on-surface-variant);">Estimasi Jarak Rute:</span>
+                <strong class="d-flex align-items-center gap-1" style="color: var(--on-surface);">
+                    <span class="material-symbols-outlined" style="font-size: 16px; color: var(--primary);">route</span>
                     {{ $vacationPlan->estimated_distance_km ? number_format((float) $vacationPlan->estimated_distance_km, 1) . ' km' : 'Belum dihitung' }}
                 </strong>
             </div>
             <div class="col-6 col-md-3">
-                <span class="text-white-50 d-block mb-1">Penumpang & Sopir:</span>
-                <strong class="d-flex align-items-center gap-1">
-                    <span class="material-symbols-outlined" style="font-size: 16px; color: var(--primary-fixed);">group</span>
+                <span class="d-block mb-1" style="color: var(--on-surface-variant);">Penumpang & Sopir:</span>
+                <strong class="d-flex align-items-center gap-1" style="color: var(--on-surface);">
+                    <span class="material-symbols-outlined" style="font-size: 16px; color: var(--primary);">group</span>
                     {{ $vacationPlan->passenger_count }} Org {{ $vacationPlan->needs_driver ? '(+ Sopir)' : '(Lepas kunci)' }}
                 </strong>
             </div>

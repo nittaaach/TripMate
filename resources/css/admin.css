@@ -241,6 +241,9 @@
 .tm-action-icon-btn {
     width: 28px;
     height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0;
     border-radius: 7px;
     border: 1px solid #E2E5E8;
     background-color: #FFFFFF;
@@ -252,11 +255,35 @@
 }
 
 .tm-action-icon-btn .material-symbols-outlined {
-    font-size: 15px;
-    width: 15px;
-    height: 15px;
-    line-height: 15px;
+    font-size: 15px !important;
+    width: 15px !important;
+    height: 15px !important;
+    line-height: 15px !important;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+}
+
+.tm-action-verify-btn {
+    border-color: #187A5B;
+    color: #187A5B;
+    background-color: #FFFFFF;
+}
+
+.tm-action-verify-btn:hover {
+    background-color: #E8F5F0;
+    border-color: #13634A;
+    color: #13634A;
+}
+
+/* Desktop Collapsible Sidebar State */
+@media (min-width: 1024px) {
+    html.tm-sidebar-collapsed #admin-sidebar {
+        transform: translateX(-100%);
+    }
+
+    html.tm-sidebar-collapsed #admin-main-wrapper {
+        padding-left: 0;
+    }
 }

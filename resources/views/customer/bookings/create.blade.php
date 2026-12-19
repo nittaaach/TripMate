@@ -4,8 +4,18 @@
 
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <style>
 .leaflet-container { z-index: 10 !important; font-family: inherit; }
+.flatpickr-calendar { font-family: var(--font-body); border-radius: 12px; border: 1px solid var(--outline-variant); box-shadow: 0 16px 36px rgba(22, 28, 34, 0.14); }
+.flatpickr-day.selected, .flatpickr-day.startRange, .flatpickr-day.endRange, .flatpickr-day.selected:hover { background: var(--primary-container) !important; border-color: var(--primary-container) !important; }
+.flatpickr-day.flatpickr-disabled, .flatpickr-day.flatpickr-disabled:hover { background: #fee2e2 !important; color: #991b1b !important; text-decoration: line-through; cursor: not-allowed !important; border-radius: 6px; opacity: 0.72; }
+.tm-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.tm-cal-cell { font-size: 11px; padding: 5px 2px; border-radius: 6px; font-weight: 600; }
+.tm-cal-free { background: #ffffff; color: var(--on-surface); border: 1px solid rgba(190, 201, 194, 0.45); }
+.tm-cal-busy { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; text-decoration: line-through; }
+.tm-cal-buffer { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+.tm-cal-past { background: var(--surface-container-low); color: #94a3b8; }
 .stitch-card {
     background: var(--surface-lowest);
     border: 1px solid var(--outline-variant);
@@ -290,15 +300,27 @@
                         </div>
                     </div>
 
+                    {{-- Auto-adjusted Schedule Info --}}
+                    @if(!empty($autoAdjustedSchedule))
+                        <div class="p-3 mb-3 rounded-3 d-flex align-items-start gap-2" style="background:#fef3c7;border:1px solid #fde68a;color:#92400e;font-size:12.5px;">
+                            <span class="material-symbols-outlined flex-shrink-0" style="font-size:18px;">event_busy</span>
+                            <div>
+                                <strong>Jadwal disesuaikan otomatis ke tanggal terdekat yang tersedia.</strong>
+                                Tanggal awal yang diminta sedang terpakai atau masih dalam masa inspeksi staf (+{{ $inspectionBufferDays }} hari setelah pengembalian).
+                            </div>
+                        </div>
+                    @endif
+
                     {{-- Schedule --}}
-                    <div class="row g-3 mb-3">
+                    <div class="row g-3 mb-2">
                         <div class="col-12 col-sm-6">
                             <label class="stitch-label">
                                 Waktu Penjemputan / Ambil <span class="req">*</span>
                             </label>
-                            <input type="datetime-local" name="pickup_datetime" id="pickup_datetime"
-                                   value="{{ old('pickup_datetime', $pickupDatetime->format('Y-m-d\TH:i')) }}" required
-                                   class="stitch-input" style="height:44px;">
+                            <input type="text" name="pickup_datetime" id="pickup_datetime"
+                                   value="{{ old('pickup_datetime', $pickupDatetime->format('Y-m-d H:i')) }}" required
+                                   placeholder="Pilih tanggal & jam ambil"
+                                   class="stitch-input" style="height:44px;background:#fff;">
                             @error('pickup_datetime')
                                 <div style="font-size:12px;color:var(--error);margin-top:4px;">{{ $message }}</div>
                             @enderror
@@ -307,22 +329,111 @@
                             <label class="stitch-label">
                                 Waktu Pengembalian <span class="req">*</span>
                             </label>
-                            <input type="datetime-local" name="return_datetime" id="return_datetime"
-                                   value="{{ old('return_datetime', $returnDatetime->format('Y-m-d\TH:i')) }}" required
-                                   class="stitch-input" style="height:44px;">
+                            <input type="text" name="return_datetime" id="return_datetime"
+                                   value="{{ old('return_datetime', $returnDatetime->format('Y-m-d H:i')) }}" required
+                                   placeholder="Pilih tanggal & jam kembali"
+                                   class="stitch-input" style="height:44px;background:#fff;">
                             @error('return_datetime')
                                 <div style="font-size:12px;color:var(--error);margin-top:4px;">{{ $message }}</div>
                             @enderror
                         </div>
                     </div>
 
+                    {{-- Ketentuan Durasi & Buffer Inspeksi --}}
+                    <div class="p-2.5 px-3 mb-3 rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2"
+                         style="background:rgba(24, 122, 91, 0.07);border:1px solid rgba(24, 122, 91, 0.22);font-size:12px;color:var(--on-surface-variant);">
+                        <div class="d-flex align-items-center gap-1.5">
+                            <span class="material-symbols-outlined" style="font-size:16px;color:var(--primary);">info</span>
+                            <span>
+                                Durasi sewa: <strong>Min. {{ $minRentalDays }} hari</strong> &bull; <strong>Maks. {{ $maxRentalDays }} hari</strong> per pemesanan.
+                            </span>
+                        </div>
+                        <span style="font-size:11.5px;color:var(--primary);font-weight:600;">
+                            +{{ $inspectionBufferDays }} hari masa inspeksi staf pasca-sewa otomatis dikunci
+                        </span>
+                    </div>
+
+                    {{-- Client-side schedule conflict warning --}}
+                    <div id="schedule-conflict-alert" class="p-2.5 px-3 mb-3 rounded-3 d-none align-items-center gap-2"
+                         style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:12px;">
+                        <span class="material-symbols-outlined" style="font-size:17px;">error</span>
+                        <span id="schedule-conflict-text">Rentang tanggal melewati jadwal sewa atau masa pengecekan unit.</span>
+                    </div>
+
                     {{-- Pricing preview --}}
-                    <div class="stitch-info-row d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <div class="stitch-info-row d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
                         <div class="d-flex align-items-center gap-1" style="font-size:12px;color:var(--on-surface-variant);">
                             <span class="material-symbols-outlined" style="font-size:16px;color:var(--primary);">calendar_month</span>
-                            Durasi:
+                            Durasi Terhitung:
                         </div>
-                        <span style="font-size:12px;font-weight:700;color:var(--primary-container);">{{ $pricing['rental_days'] }} Hari</span>
+                        <span id="card-duration-label" style="font-size:12px;font-weight:700;color:var(--primary-container);">{{ $pricing['rental_days'] }} Hari (Maks. {{ $maxRentalDays }} Hari)</span>
+                    </div>
+
+                    {{-- Kalender Ketersediaan Unit (28 Hari Ke Depan) --}}
+                    <div class="p-3 rounded-3" style="background:var(--surface-container-low);border:1px solid var(--outline-variant);">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                            <div class="d-flex align-items-center gap-1.5">
+                                <span class="material-symbols-outlined" style="font-size:18px;color:var(--primary);">event_available</span>
+                                <span style="font-size:13px;font-weight:700;color:var(--on-surface);">Kalender Ketersediaan Unit (28 Hari Ke Depan)</span>
+                            </div>
+                            <div class="d-flex flex-wrap align-items-center gap-2" style="font-size:11px;">
+                                <span class="d-inline-flex align-items-center gap-1">
+                                    <span style="width:10px;height:10px;border-radius:3px;background:#fff;border:1px solid #bec9c2;display:inline-block;"></span>Tersedia
+                                </span>
+                                <span class="d-inline-flex align-items-center gap-1">
+                                    <span style="width:10px;height:10px;border-radius:3px;background:#fee2e2;border:1px solid #fecaca;display:inline-block;"></span>Disewa
+                                </span>
+                                <span class="d-inline-flex align-items-center gap-1">
+                                    <span style="width:10px;height:10px;border-radius:3px;background:#fef3c7;border:1px solid #fde68a;display:inline-block;"></span>Inspeksi Staf (+{{ $inspectionBufferDays }} hr)
+                                </span>
+                            </div>
+                        </div>
+
+                        @php
+                            $calStart = now()->startOfDay();
+                        @endphp
+                        <div class="tm-cal-grid mb-2">
+                            @for($d = 0; $d < 28; $d++)
+                                @php
+                                    $day = $calStart->copy()->addDays($d);
+                                    $dayStr = $day->format('Y-m-d');
+                                    $cellClass = 'tm-cal-free';
+                                    $cellTitle = 'Tersedia: ' . $day->translatedFormat('d M Y');
+                                    foreach ($blockedRanges as $br) {
+                                        if ($dayStr >= $br['start_date'] && $dayStr <= $br['return_date']) {
+                                            $cellClass = 'tm-cal-busy';
+                                            $cellTitle = 'Sedang disewa / perawatan (' . $br['status'] . ')';
+                                            break;
+                                        }
+                                        if ($dayStr > $br['return_date'] && $dayStr <= $br['blocked_until_date']) {
+                                            $cellClass = 'tm-cal-buffer';
+                                            $cellTitle = 'Dikunci: Pengecekan & inspeksi staf (+' . $inspectionBufferDays . ' hari)';
+                                            break;
+                                        }
+                                    }
+                                @endphp
+                                <div class="tm-cal-cell {{ $cellClass }}" title="{{ $cellTitle }}">
+                                    <div style="font-size:9.5px;opacity:0.75;font-weight:500;">{{ $day->translatedFormat('D') }}</div>
+                                    <div>{{ $day->format('d M') }}</div>
+                                </div>
+                            @endfor
+                        </div>
+
+                        @if(count($blockedRanges) > 0)
+                            <div class="pt-2 border-top d-flex flex-column gap-1" style="border-color:var(--outline-variant) !important;font-size:11.5px;color:var(--on-surface-variant);">
+                                <strong style="color:var(--on-surface);">Jadwal Terkunci pada Unit Ini:</strong>
+                                @foreach($blockedRanges as $br)
+                                    <div class="d-flex align-items-center gap-1.5">
+                                        <span class="material-symbols-outlined" style="font-size:14px;color:#b45309;">lock_clock</span>
+                                        <span>{{ $br['label'] }} &mdash; <strong style="color:var(--primary);">bisa dipesan mulai {{ \Carbon\Carbon::parse($br['available_from_date'])->translatedFormat('d M Y') }}</strong></span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div style="font-size:11.5px;color:var(--primary);font-weight:600;">
+                                Unit ini bebas jadwal aktif &mdash; seluruh tanggal ke depan siap dipilih.
+                            </div>
+                        @endif
                     </div>
                 </div>
 
@@ -581,7 +692,7 @@
                         <div style="font-size:12px;font-weight:700;color:var(--on-surface);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
                             {{ $vehicle->brand }} {{ $vehicle->model }}
                         </div>
-                        <div style="font-size:11px;font-weight:500;color:var(--primary);">{{ $pricing['rental_days'] }} Hari Sewa</div>
+                        <div id="summary-snapshot-days" style="font-size:11px;font-weight:500;color:var(--primary);">{{ $pricing['rental_days'] }} Hari Sewa</div>
                     </div>
                 </div>
 
@@ -592,19 +703,17 @@
                         <span style="font-weight:600;color:var(--on-surface);">Rp {{ number_format($pricing['daily_rate_snapshot'], 0, ',', '.') }}</span>
                     </div>
                     <div class="stitch-price-row">
-                        <span style="color:var(--on-surface-variant);">Durasi:</span>
-                        <span style="font-weight:600;color:var(--on-surface);">{{ $pricing['rental_days'] }} Hari</span>
+                        <span style="color:var(--on-surface-variant);">Durasi (Maks. {{ $maxRentalDays }} hr):</span>
+                        <span id="summary-duration" style="font-weight:600;color:var(--on-surface);">{{ $pricing['rental_days'] }} Hari</span>
                     </div>
                     <div class="stitch-price-row">
                         <span style="color:var(--on-surface-variant);">Subtotal Sewa:</span>
-                        <span style="font-weight:600;color:var(--on-surface);">Rp {{ number_format($pricing['subtotal'], 0, ',', '.') }}</span>
+                        <span id="summary-subtotal" style="font-weight:600;color:var(--on-surface);">Rp {{ number_format($pricing['subtotal'], 0, ',', '.') }}</span>
                     </div>
-                    @if($pricing['additional_fee'] > 0)
-                        <div class="stitch-price-row">
-                            <span style="color:var(--on-surface-variant);">Biaya Sopir ({{ $pricing['rental_days'] }} hr):</span>
-                            <span style="font-weight:600;color:var(--primary);">+ Rp {{ number_format($pricing['additional_fee'], 0, ',', '.') }}</span>
-                        </div>
-                    @endif
+                    <div id="summary-driver-row" class="stitch-price-row {{ $pricing['additional_fee'] > 0 ? '' : 'd-none' }}">
+                        <span id="summary-driver-label" style="color:var(--on-surface-variant);">Biaya Sopir ({{ $pricing['rental_days'] }} hr):</span>
+                        <span id="summary-driver-fee" style="font-weight:600;color:var(--primary);">+ Rp {{ number_format($pricing['additional_fee'], 0, ',', '.') }}</span>
+                    </div>
                     <div class="stitch-price-row" style="padding-top:.5rem;border-top:1px solid var(--outline-variant);">
                         <span style="color:var(--on-surface-variant);">Proteksi Standar:</span>
                         <span style="font-weight:600;color:var(--primary);">Termasuk</span>
@@ -617,7 +726,7 @@
 
                 <div class="stitch-total-row">
                     <span style="font-weight:700;font-size:14px;color:var(--on-surface);">Total Pembayaran:</span>
-                    <span style="font-family:var(--font-heading);font-size:22px;font-weight:800;color:var(--primary-container);">
+                    <span id="summary-total" style="font-family:var(--font-heading);font-size:22px;font-weight:800;color:var(--primary-container);">
                         Rp {{ number_format($pricing['total_amount'], 0, ',', '.') }}
                     </span>
                 </div>
@@ -640,8 +749,191 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    // ── Calendar Availability, Max Rental Days & Live Pricing ──
+    const blockedRanges = @json($blockedRanges ?? []);
+    const minRentalDays = {{ (int) ($minRentalDays ?? 1) }};
+    const maxRentalDays = {{ (int) ($maxRentalDays ?? 30) }};
+    const dailyRate = {{ (float) $vehicle->daily_rate }};
+    const driverDailyFee = 150000;
+
+    const pickupInput = document.getElementById('pickup_datetime');
+    const returnInput = document.getElementById('return_datetime');
+    const driverCheckbox = document.getElementById('needs_driver');
+    const conflictAlert = document.getElementById('schedule-conflict-alert');
+    const conflictText = document.getElementById('schedule-conflict-text');
+    const submitBtn = document.querySelector('#booking-form button[type="submit"]');
+
+    const disableConfig = blockedRanges.map(r => ({
+        from: r.start_date,
+        to: r.blocked_until_date
+    }));
+
+    function formatIDR(num) {
+        return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    function toYmd(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+    }
+
+    function findRangeConflict(startDate, endDate) {
+        if (!startDate || !endDate) return null;
+        const sStr = toYmd(startDate);
+        const eStr = toYmd(endDate);
+        for (const r of blockedRanges) {
+            if (r.start_date <= eStr && r.blocked_until_date >= sStr) {
+                return r;
+            }
+        }
+        return null;
+    }
+
+    function nextBlockedStartAfter(startDate) {
+        if (!startDate) return null;
+        const sStr = toYmd(startDate);
+        let earliest = null;
+        for (const r of blockedRanges) {
+            if (r.start_date > sStr) {
+                if (!earliest || r.start_date < earliest) earliest = r.start_date;
+            }
+        }
+        return earliest;
+    }
+
+    function recalcScheduleAndPrice() {
+        const pVal = pickupInput.value ? new Date(pickupInput.value.replace(' ', 'T')) : null;
+        const rVal = returnInput.value ? new Date(returnInput.value.replace(' ', 'T')) : null;
+        if (!pVal || !rVal || isNaN(pVal) || isNaN(rVal)) return;
+
+        const pDay = new Date(pVal.getFullYear(), pVal.getMonth(), pVal.getDate());
+        const rDay = new Date(rVal.getFullYear(), rVal.getMonth(), rVal.getDate());
+        const rawDiffDays = Math.round((rDay - pDay) / 86400000);
+        const rentalDays = Math.max(1, rawDiffDays);
+
+        let errorMsg = '';
+        if (rVal <= pVal) {
+            errorMsg = 'Waktu pengembalian harus lebih lambat daripada waktu penjemputan.';
+        } else if (rentalDays > maxRentalDays) {
+            errorMsg = `Durasi sewa maksimal adalah ${maxRentalDays} hari (pilihan Anda: ${rentalDays} hari).`;
+        } else if (rentalDays < minRentalDays) {
+            errorMsg = `Durasi sewa minimal adalah ${minRentalDays} hari.`;
+        } else {
+            const conflict = findRangeConflict(pDay, rDay);
+            if (conflict) {
+                errorMsg = `Tanggal bertabrakan dengan jadwal unit (${conflict.label}). Pilih tanggal di luar rentang terkunci.`;
+            }
+        }
+
+        if (errorMsg) {
+            conflictText.textContent = errorMsg;
+            conflictAlert.classList.remove('d-none');
+            conflictAlert.classList.add('d-flex');
+            if (submitBtn) submitBtn.disabled = true;
+        } else {
+            conflictAlert.classList.add('d-none');
+            conflictAlert.classList.remove('d-flex');
+            if (submitBtn) submitBtn.disabled = false;
+        }
+
+        const validDays = Math.max(1, rentalDays);
+        const subtotal = dailyRate * validDays;
+        const withDriver = driverCheckbox && driverCheckbox.checked;
+        const driverFee = withDriver ? (driverDailyFee * validDays) : 0;
+        const total = subtotal + driverFee;
+
+        document.getElementById('card-duration-label').textContent = `${validDays} Hari (Maks. ${maxRentalDays} Hari)`;
+        document.getElementById('summary-snapshot-days').textContent = `${validDays} Hari Sewa`;
+        document.getElementById('summary-duration').textContent = `${validDays} Hari`;
+        document.getElementById('summary-subtotal').textContent = formatIDR(subtotal);
+        document.getElementById('summary-total').textContent = formatIDR(total);
+
+        const driverRow = document.getElementById('summary-driver-row');
+        if (withDriver) {
+            driverRow.classList.remove('d-none');
+            document.getElementById('summary-driver-label').textContent = `Biaya Sopir (${validDays} hr):`;
+            document.getElementById('summary-driver-fee').textContent = '+ ' + formatIDR(driverFee);
+        } else {
+            driverRow.classList.add('d-none');
+        }
+    }
+
+    let returnPicker = null;
+    const pickupPicker = flatpickr(pickupInput, {
+        enableTime: true,
+        time_24hr: true,
+        dateFormat: 'Y-m-d H:i',
+        altInput: true,
+        altFormat: 'd M Y, H:i',
+        minDate: 'today',
+        disable: disableConfig,
+        onChange: function (selectedDates) {
+            if (selectedDates[0] && returnPicker) {
+                const pDate = selectedDates[0];
+                const minRet = new Date(pDate.getTime());
+                minRet.setDate(minRet.getDate() + minRentalDays);
+
+                const maxRet = new Date(pDate.getTime());
+                maxRet.setDate(maxRet.getDate() + maxRentalDays);
+                maxRet.setHours(23, 59, 59);
+
+                const nextBlock = nextBlockedStartAfter(pDate);
+                if (nextBlock) {
+                    const blockStart = new Date(nextBlock + 'T00:00:00');
+                    blockStart.setDate(blockStart.getDate() - 1);
+                    blockStart.setHours(23, 59, 59);
+                    if (blockStart < maxRet) {
+                        returnPicker.set('maxDate', blockStart);
+                    } else {
+                        returnPicker.set('maxDate', maxRet);
+                    }
+                } else {
+                    returnPicker.set('maxDate', maxRet);
+                }
+
+                returnPicker.set('minDate', pDate);
+
+                const curRet = returnPicker.selectedDates[0];
+                if (!curRet || curRet <= pDate || ((curRet - pDate) / 86400000) > maxRentalDays) {
+                    const autoRet = new Date(minRet.getTime());
+                    autoRet.setHours(18, 0, 0);
+                    returnPicker.setDate(autoRet, true);
+                }
+            }
+            recalcScheduleAndPrice();
+        }
+    });
+
+    const initPickupDate = pickupPicker.selectedDates[0] || new Date();
+    const initMaxRet = new Date(initPickupDate.getTime());
+    initMaxRet.setDate(initMaxRet.getDate() + maxRentalDays);
+    initMaxRet.setHours(23, 59, 59);
+
+    returnPicker = flatpickr(returnInput, {
+        enableTime: true,
+        time_24hr: true,
+        dateFormat: 'Y-m-d H:i',
+        altInput: true,
+        altFormat: 'd M Y, H:i',
+        minDate: initPickupDate,
+        maxDate: initMaxRet,
+        disable: disableConfig,
+        onChange: function () {
+            recalcScheduleAndPrice();
+        }
+    });
+
+    if (driverCheckbox) {
+        driverCheckbox.addEventListener('change', recalcScheduleAndPrice);
+    }
+    pickupInput.addEventListener('change', recalcScheduleAndPrice);
+    returnInput.addEventListener('change', recalcScheduleAndPrice);
+    recalcScheduleAndPrice();
     async function loadRegencies(provinceId, regencySelectId, selectedValue = '') {
         const select = document.getElementById(regencySelectId);
         select.innerHTML = '<option value="">-- Memuat... --</option>';

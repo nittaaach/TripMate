@@ -6,14 +6,17 @@ use App\Enums\BookingStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
+use App\Models\SystemSetting;
 use App\Models\VacationPlan;
 use App\Models\Vehicle;
+use App\Services\Availability\VehicleAvailabilityService;
 use App\Services\Booking\BookingPricingService;
 use App\Services\Booking\BookingService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class BookingController extends Controller
@@ -21,6 +24,7 @@ class BookingController extends Controller
     public function __construct(
         protected BookingService $bookingService,
         protected BookingPricingService $pricingService,
+        protected VehicleAvailabilityService $availabilityService,
     ) {}
 
     public function index(Request $request): View
@@ -39,23 +43,50 @@ class BookingController extends Controller
         $vehicle = Vehicle::active()->findOrFail($request->input('vehicle_id'));
         $plan = null;
 
-        $pickupDatetime = now()->addDay()->setHour(9)->setMinute(0);
-        $returnDatetime = now()->addDays(2)->setHour(18)->setMinute(0);
+        $minRentalDays = Schema::hasTable('system_settings')
+            ? max(1, (int) SystemSetting::getValue('min_rental_days', '1'))
+            : 1;
+        $maxRentalDays = Schema::hasTable('system_settings')
+            ? max($minRentalDays, (int) SystemSetting::getValue('max_rental_days', '30'))
+            : 30;
+        $inspectionBufferDays = VehicleAvailabilityService::INSPECTION_BUFFER_DAYS;
+
+        $pickupDatetime = now()->addDay()->setHour(9)->setMinute(0)->setSecond(0);
+        $returnDatetime = now()->addDays(1 + $minRentalDays)->setHour(18)->setMinute(0)->setSecond(0);
         $pickupAddress = '';
         $returnAddress = '';
         $needsDriver = false;
+        $autoAdjustedSchedule = false;
 
         if ($request->filled('plan_id')) {
             $plan = VacationPlan::find($request->input('plan_id'));
             if ($plan && $plan->user_id === $request->user()->id) {
-                $pickupDatetime = Carbon::parse($plan->start_date)->setHour(8)->setMinute(0);
-                $returnDatetime = Carbon::parse($plan->end_date)->setHour(18)->setMinute(0);
+                $pickupDatetime = Carbon::parse($plan->start_date)->setHour(8)->setMinute(0)->setSecond(0);
+                $returnDatetime = Carbon::parse($plan->end_date)->setHour(18)->setMinute(0)->setSecond(0);
+                if ($returnDatetime->lessThanOrEqualTo($pickupDatetime)) {
+                    $returnDatetime = $pickupDatetime->copy()->addDays($minRentalDays)->setHour(18)->setMinute(0);
+                }
                 $pickupAddress = $plan->origin_address;
                 $returnAddress = $plan->origin_address;
                 $needsDriver = (bool) $plan->needs_driver;
             }
         }
 
+        $desiredDays = min(
+            $maxRentalDays,
+            max($minRentalDays, (int) $pickupDatetime->copy()->startOfDay()->diffInDays($returnDatetime->copy()->startOfDay()))
+        );
+
+        if (!$this->availabilityService->isAvailable($vehicle, $pickupDatetime, $returnDatetime)) {
+            [$pickupDatetime, $returnDatetime] = $this->availabilityService->findNextAvailableWindow(
+                $vehicle,
+                $pickupDatetime,
+                $desiredDays
+            );
+            $autoAdjustedSchedule = true;
+        }
+
+        $blockedRanges = $this->availabilityService->getBlockedRanges($vehicle);
         $pricing = $this->pricingService->calculate($vehicle, $pickupDatetime, $returnDatetime, $needsDriver);
         $provinces = \App\Models\Province::orderBy('name')->get();
 
@@ -68,7 +99,12 @@ class BookingController extends Controller
             'returnAddress',
             'needsDriver',
             'pricing',
-            'provinces'
+            'provinces',
+            'minRentalDays',
+            'maxRentalDays',
+            'inspectionBufferDays',
+            'blockedRanges',
+            'autoAdjustedSchedule'
         ));
     }
 

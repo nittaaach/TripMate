@@ -11,6 +11,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
     @vite(['resources/css/admin.css', 'resources/js/app.js'])
+    <script>
+        if (localStorage.getItem('tm_admin_sidebar_collapsed') === '1') {
+            document.documentElement.classList.add('tm-sidebar-collapsed');
+        }
+    </script>
     @stack('styles')
 </head>
 <body class="bg-app-bg text-text-primary antialiased min-h-screen flex">
@@ -58,7 +63,15 @@
                         </span>
                     </div>
                 </a>
-                <span class="text-[10.5px] font-bold tracking-wider text-text-secondary bg-app-bg px-2 py-0.5 rounded border border-card-border shrink-0">OPS</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-[10.5px] font-bold tracking-wider text-text-secondary bg-app-bg px-2 py-0.5 rounded border border-card-border">OPS</span>
+                    <button type="button" onclick="TripMateAdmin.toggleSidebar()"
+                            title="Tutup Sidebar"
+                            aria-label="Tutup Sidebar"
+                            class="w-7 h-7 rounded-lg text-text-secondary hover:text-text-primary hover:bg-app-bg flex items-center justify-center transition-colors cursor-pointer">
+                        <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                    </button>
+                </div>
             </div>
 
             <!-- Navigation Menu -->
@@ -293,13 +306,15 @@
     </aside>
 
     <!-- Main Wrapper -->
-    <div class="flex-1 lg:pl-[260px] flex flex-col min-w-0 min-h-screen overflow-x-hidden">
+    <div id="admin-main-wrapper" class="flex-1 lg:pl-[260px] flex flex-col min-w-0 min-h-screen overflow-x-hidden transition-[padding] duration-200 ease-out">
         <!-- Sticky Topbar (80px) -->
         <header class="sticky top-0 z-30 h-20 bg-white/95 backdrop-blur-md border-b border-card-border px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3 min-w-0">
-                <button type="button" onclick="TripMateAdmin.toggleSidebar()"
-                        class="lg:hidden w-10 h-10 rounded-lg border border-card-border bg-app-bg text-text-primary flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[20px]">menu</span>
+                <button type="button" id="topbar-sidebar-toggle" onclick="TripMateAdmin.toggleSidebar()"
+                        title="Buka / Tutup Sidebar"
+                        aria-label="Buka / Tutup Sidebar"
+                        class="w-10 h-10 rounded-lg border border-card-border bg-white hover:bg-app-bg text-text-secondary hover:text-text-primary flex items-center justify-center shrink-0 transition-colors cursor-pointer">
+                    <span id="topbar-sidebar-icon" class="material-symbols-outlined text-[20px]">menu_open</span>
                 </button>
                 <div class="min-w-0">
                     <h1 class="font-headline font-bold text-xl text-text-primary tracking-tight leading-tight truncate">
@@ -473,13 +488,40 @@
 
     <script>
         window.TripMateAdmin = {
+            syncSidebarIcon() {
+                const iconEl = document.getElementById('topbar-sidebar-icon');
+                if (!iconEl) return;
+                const isDesktop = window.innerWidth >= 1024;
+                if (isDesktop) {
+                    const collapsed = document.documentElement.classList.contains('tm-sidebar-collapsed');
+                    iconEl.textContent = collapsed ? 'menu' : 'menu_open';
+                } else {
+                    const mobileClosed = document.getElementById('admin-sidebar')?.classList.contains('-translate-x-full');
+                    iconEl.textContent = mobileClosed ? 'menu' : 'menu_open';
+                }
+            },
             toggleSidebar() {
-                document.getElementById('admin-sidebar').classList.toggle('-translate-x-full');
-                document.getElementById('sidebar-overlay').classList.toggle('hidden');
+                const isDesktop = window.innerWidth >= 1024;
+                if (isDesktop) {
+                    const collapsed = document.documentElement.classList.toggle('tm-sidebar-collapsed');
+                    localStorage.setItem('tm_admin_sidebar_collapsed', collapsed ? '1' : '0');
+                } else {
+                    document.getElementById('admin-sidebar').classList.toggle('-translate-x-full');
+                    document.getElementById('sidebar-overlay').classList.toggle('hidden');
+                }
+                this.syncSidebarIcon();
+                setTimeout(() => window.dispatchEvent(new Event('resize')), 210);
             },
             closeSidebar() {
-                document.getElementById('admin-sidebar').classList.add('-translate-x-full');
-                document.getElementById('sidebar-overlay').classList.add('hidden');
+                if (window.innerWidth >= 1024) {
+                    document.documentElement.classList.add('tm-sidebar-collapsed');
+                    localStorage.setItem('tm_admin_sidebar_collapsed', '1');
+                } else {
+                    document.getElementById('admin-sidebar').classList.add('-translate-x-full');
+                    document.getElementById('sidebar-overlay').classList.add('hidden');
+                }
+                this.syncSidebarIcon();
+                setTimeout(() => window.dispatchEvent(new Event('resize')), 210);
             },
             openDrawer(id) {
                 const el = document.getElementById(id);
@@ -526,6 +568,9 @@
                 document.querySelectorAll('[data-tm-dropdown-menu]').forEach(m => m.classList.add('hidden'));
             }
         });
+
+        document.addEventListener('DOMContentLoaded', () => TripMateAdmin.syncSidebarIcon());
+        window.addEventListener('resize', () => TripMateAdmin.syncSidebarIcon());
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {

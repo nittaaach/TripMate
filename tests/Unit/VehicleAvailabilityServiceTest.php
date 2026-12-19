@@ -91,8 +91,12 @@ class VehicleAvailabilityServiceTest extends TestCase
         // 2. Overlapping range: 8 Dec to 12 Dec (straddling start) -> FALSE
         $this->assertFalse($service->isAvailable($vehicle, '2026-12-08 09:00:00', '2026-12-12 18:00:00'));
 
-        // 3. Non-overlapping: 16 Dec to 18 Dec (after existing booking) -> TRUE
-        $this->assertTrue($service->isAvailable($vehicle, '2026-12-16 09:00:00', '2026-12-18 18:00:00'));
+        // 3. Within +7 days staff inspection buffer (16 Dec to 22 Dec, return was 15 Dec -> blocked until 22 Dec 23:59) -> FALSE
+        $this->assertFalse($service->isAvailable($vehicle, '2026-12-16 09:00:00', '2026-12-18 18:00:00'));
+        $this->assertFalse($service->isAvailable($vehicle, '2026-12-22 09:00:00', '2026-12-24 18:00:00'));
+
+        // 4. After +7 days staff inspection buffer (23 Dec onwards) -> TRUE
+        $this->assertTrue($service->isAvailable($vehicle, '2026-12-23 09:00:00', '2026-12-25 18:00:00'));
     }
 
     public function test_vehicle_is_not_available_when_under_maintenance(): void
