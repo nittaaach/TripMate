@@ -148,6 +148,10 @@
         0%, 100% { opacity: 1; transform: scale(1); }
         50% { opacity: 0.45; transform: scale(0.85); }
     }
+    .customer-main section:not(.dash-hero) {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
 </style>
 @endpush
 
@@ -335,6 +339,37 @@
                     <span>Catatan: Pengambilan dan pengembalian unit dapat dilakukan di kantor resmi TripMate Depok. Mohon siapkan e-KTP dan SIM A asli saat serah terima.</span>
                 </div>
             </form>
+        </div>
+    </section>
+
+    <!-- KATEGORI KENDARAAN -->
+    <section class="py-0">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="text-uppercase fw-bold" style="font-size: 11px; letter-spacing: 0.08em; color: var(--primary);">Kategori Kendaraan</span>
+            <a href="{{ route('customer.vehicles.index') }}" class="text-decoration-none fw-semibold small" style="color: var(--primary);">Lihat Semua &rarr;</a>
+        </div>
+        <div class="row g-2 g-md-3">
+            @php
+                $categories = [
+                    ['slug' => '', 'name' => 'Semua Armada', 'icon' => 'directions_car', 'desc' => 'Unit pilihan siap jalan'],
+                    ['slug' => 'mpv', 'name' => 'MPV Keluarga', 'icon' => 'group', 'desc' => 'Kapasitas 6-7 kursi nyaman'],
+                    ['slug' => 'suv', 'name' => 'SUV Tangguh', 'icon' => 'terrain', 'desc' => 'Ground clearance tinggi'],
+                    ['slug' => 'city_car', 'name' => 'City Car', 'icon' => 'electric_bolt', 'desc' => 'Lincah & hemat BBM'],
+                    ['slug' => 'sedan', 'name' => 'Sedan Elegan', 'icon' => 'shield', 'desc' => 'Kenyamanan mobilitas bisnis'],
+                ];
+            @endphp
+            @foreach($categories as $cat)
+                <div class="col-6 col-md">
+                    <a href="{{ route('customer.vehicles.index', $cat['slug'] ? ['category' => $cat['slug']] : []) }}"
+                       class="tm-cat-card card border rounded-3 p-3 text-decoration-none text-start h-100 shadow-none">
+                        <div class="rounded-2 d-inline-flex align-items-center justify-content-center mb-2" style="width: 36px; height: 36px; background: var(--primary-soft); color: var(--primary-container);">
+                            <span class="material-symbols-outlined" style="font-size: 20px;">{{ $cat['icon'] }}</span>
+                        </div>
+                        <div class="fw-bold text-dark text-truncate" style="font-size: 14px;">{{ $cat['name'] }}</div>
+                        <div class="text-muted text-truncate" style="font-size: 11.5px;">{{ $cat['desc'] }}</div>
+                    </a>
+                </div>
+            @endforeach
         </div>
     </section>
 

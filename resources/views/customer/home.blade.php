@@ -1,4 +1,4 @@
-@extends('layouts.landing')
+@extends('layouts.customer')
 
 @section('title', 'TripMate — Premium Automotive Rental & Rekomendasi Perjalanan')
 
@@ -274,7 +274,7 @@
                 @endphp
                 @foreach($categories as $cat)
                     <div class="col-6 col-md">
-                        <a href="{{ route('customer.vehicles.index', $cat['slug'] ? ['category' => $cat['slug']] : []) }}" class="card border rounded-3 p-3 text-decoration-none text-start h-100 bg-white transition-all shadow-none" style="border-color: var(--border-subtle) !important;">
+                       <a href="{{ route('customer.vehicles.index', $cat['slug'] ? ['category' => $cat['slug']] : []) }}"class="tm-cat-card card border rounded-3 p-3 text-decoration-none text-start h-100 shadow-none">
                             <div class="rounded-2 d-inline-flex align-items-center justify-content-center mb-2" style="width: 36px; height: 36px; background: var(--primary-soft); color: var(--primary-container);">
                                 <span class="material-symbols-outlined" style="font-size: 20px;">{{ $cat['icon'] }}</span>
                             </div>
@@ -588,8 +588,7 @@
                             </div>
                             <p class="text-muted mb-4" style="font-size: 14px; line-height: 1.6;">"Fitur rekomendasinya membantu banget waktu liburan bersama teman ke Puncak. Langsung dipilihkan SUV yang kuat menanjak dan muat koper banyak."</p>
                             <div class="d-flex align-items-center gap-3 pt-3 border-top" style="border-color: var(--border-subtle) !important;">
-                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0" style="width: 40px; height: 40px; background: var(--primary-container); font-size: 14px;">M</div>
-                                <div>
+                            <img src="{{ asset('images/kucing.JFIF') }}"alt="kucing"class="rounded-circle flex-shrink-0"style="width: 40px; height: 40px; object-fit: cover;">                                <div>
                                     <div class="fw-bold text-dark" style="font-size: 14px;">Marvie</div>
                                     <div class="text-muted small" style="font-size: 12px;">Pelanggan TripMate Depok</div>
                                 </div>
